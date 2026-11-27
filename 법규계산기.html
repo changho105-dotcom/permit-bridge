@@ -11,7 +11,17 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>법규 계산기 — 건폐율·용적률</title>
+<title>인허가 브릿지 — 건축 법규 계산기 (건폐율·용적률·규제 확인)</title>
+<meta name="description" content="주소만 입력하면 용도지역·대지면적·건폐율·용적률·층수 제한과 개발 규제(농업진흥구역·개발제한구역 등)를 바로 확인하는 무료 건축 법규 계산기. AI 추정이 아니라 법령·조례 원문 근거.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="인허가 브릿지">
+<meta property="og:title" content="이 땅에 얼마나 지을 수 있을까? — 인허가 브릿지">
+<meta property="og:description" content="주소만 넣으면 건폐율·용적률·층수 제한, 못 짓는 땅인지(규제)까지 3초 만에. 무료 건축 법규 계산기.">
+<meta property="og:image" content="https://changho105-dotcom.github.io/permit-bridge/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://changho105-dotcom.github.io/permit-bridge/">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14315C">
 <link rel="icon" href="icons/icon-192.png">
@@ -518,6 +528,21 @@
       </div>
       <div class="note-box" id="fcNote"></div>
       <button type="button" id="pdfSaveBtn" class="no-print" style="width:100%; margin-top:12px; padding:11px; border:1.5px solid var(--ink); border-radius:8px; background:transparent; color:var(--ink-deep); font-size:13.5px; cursor:pointer;">이 결과 PDF로 저장</button>
+      <!-- 유료 수요 테스트(2026-11-27): 실제 결제 전, "돈 내고 쓸 사람이 있는지"를 사전 신청으로 확인 -->
+      <div class="no-print" id="proCard" style="margin-top:16px; padding:16px; border:1.5px solid var(--accent); border-radius:8px; background:#FFF8F1;">
+        <div style="font-size:11px; font-weight:700; color:var(--accent); letter-spacing:0.04em; margin-bottom:4px;">PRO · 출시 준비 중</div>
+        <div style="font-size:15px; font-weight:700; color:var(--ink-deep); margin-bottom:8px;">설계사무소·개발 실무용 인허가 브릿지 PRO</div>
+        <ul style="margin:0 0 10px; padding-left:18px; font-size:13px; line-height:1.7; color:var(--ink-deep);">
+          <li>제출용 <b>사전검토 보고서</b> (회사 로고·근거 법령 조문 포함 PDF)</li>
+          <li>조회 기록 저장 · 프로젝트별 필지 관리</li>
+          <li>여러 필지 일괄 검토 (엑셀로 주소 목록 업로드)</li>
+        </ul>
+        <div style="font-size:13px; color:var(--ink-deep); margin-bottom:10px;">
+          정가 <span style="text-decoration:line-through; opacity:0.6;">월 <span class="proPriceRegular">29,000</span>원</span>
+          → <b style="color:var(--accent);">사전 신청자 월 <span class="proPriceEarly">14,900</span>원</b> (출시 후 3개월)
+        </div>
+        <button class="calc-btn" id="proOpenBtn" style="width:100%; padding:11px 24px; margin-top:0; background:var(--accent); border-color:var(--accent);">PRO 사전 신청하기 (지금은 무료, 결제 없음)</button>
+      </div>
       <div class="no-print" style="margin-top:16px; padding:16px; border:1.5px dashed var(--ink); border-radius:8px;">
         <div id="consultLabel" style="font-size:13.5px; color:var(--ink-deep); margin-bottom:10px; text-align:center;">이 결과로 건축사·설계 상담을 받아보고 싶으신가요?</div>
         <div style="display:flex; gap:8px; margin-bottom:10px;">
@@ -542,6 +567,8 @@
     지구단위계획·개발행위허가 제한구역 등 별도 규제가 있을 수 있으니, 최종 확인은 반드시 관할 구청 및 건축사와 진행하세요.<br>
     <a href="#" id="feedbackBtn" style="color:inherit; text-decoration:underline;">불편사항·의견 보내기</a>
     ·
+    <a href="guide.html" style="color:inherit; text-decoration:underline;">사용 안내서</a>
+    ·
     <a href="#" id="privacyBtn" style="color:inherit; text-decoration:underline;">개인정보처리방침</a>
   </footer>
 </div>
@@ -565,7 +592,8 @@
       인허가 브릿지(이하 "본 서비스")는 다음과 같이 최소한의 정보만 수집·이용합니다.<br><br>
       <b>1. 수집 항목</b><br>
       · 법규 계산 시: 입력하신 주소, 용도지역, 대지면적, 계산 결과 (통계·서비스 개선 목적)<br>
-      · 건축사·설계 상담 신청 시: 이름, 연락처 (상담 연결 목적, 신청 시에만 별도 입력)<br><br>
+      · 건축사·설계 상담 신청 시: 이름, 연락처 (상담 연결 목적, 신청 시에만 별도 입력)<br>
+      · PRO 사전 신청 시: 직업, 월 검토 규모, 이메일 또는 휴대폰, 희망 기능 (출시 안내 목적, 동의 시에만 수집 · Google Sheets 저장 · 안내 후 또는 요청 시 삭제)<br><br>
       <b>2. 이용 목적</b><br>
       · 서비스 이용 현황 분석 및 개선 (Google Analytics)<br>
       · 조회 통계 기록 (Google Sheets)<br>
@@ -578,6 +606,47 @@
     </p>
   </div>
 
+</div>
+
+<div id="proModal" style="display:none; position:fixed; inset:0; background:rgba(11,30,56,0.55); z-index:1000; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#fff; max-width:440px; width:100%; max-height:85vh; overflow-y:auto; border-radius:12px; padding:26px; position:relative;">
+    <button id="proCloseBtn" type="button" style="position:absolute; top:14px; right:14px; background:none; border:none; font-size:20px; cursor:pointer; color:var(--ink);">✕</button>
+    <div id="proFormView">
+      <h3 style="margin:0 0 6px; color:var(--ink-deep);">PRO 사전 신청</h3>
+      <p style="margin:0 0 16px; font-size:13px; line-height:1.6; color:var(--ink-deep);">출시되면 가장 먼저 연락드리고, 사전 신청 가격(월 <span class="proPriceEarly">14,900</span>원)을 적용해 드립니다. <b>지금은 결제하지 않습니다.</b></p>
+      <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">어떤 일을 하시나요?</label>
+      <select id="proJob" style="width:100%; padding:9px; border:1px solid var(--ink); border-radius:6px; font-size:13.5px; margin-bottom:12px;">
+        <option value="">선택해주세요</option>
+        <option>건축사·설계사무소</option>
+        <option>시행·부동산 개발</option>
+        <option>공인중개사</option>
+        <option>시공사·건설사</option>
+        <option>내 땅·건물 건축 예정(건축주)</option>
+        <option>기타</option>
+      </select>
+      <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">한 달에 몇 필지 정도 검토하시나요?</label>
+      <select id="proVolume" style="width:100%; padding:9px; border:1px solid var(--ink); border-radius:6px; font-size:13.5px; margin-bottom:12px;">
+        <option value="">선택해주세요</option>
+        <option>1~5필지</option>
+        <option>6~20필지</option>
+        <option>21~50필지</option>
+        <option>50필지 이상</option>
+      </select>
+      <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">연락받을 이메일 또는 휴대폰</label>
+      <input type="text" id="proContact" placeholder="example@email.com 또는 010-0000-0000" style="width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid var(--ink); border-radius:6px; font-size:13.5px; margin-bottom:12px;">
+      <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">PRO에 꼭 있었으면 하는 기능 (선택)</label>
+      <textarea id="proWish" rows="2" placeholder="예: 지구단위계획 내용까지 보여줬으면" style="width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid var(--ink); border-radius:6px; font-size:13.5px; margin-bottom:12px; resize:vertical;"></textarea>
+      <label style="display:flex; gap:8px; align-items:flex-start; font-size:12px; line-height:1.5; color:var(--ink-deep); margin-bottom:14px;">
+        <input type="checkbox" id="proAgree" style="margin-top:2px;">
+        <span>출시 안내 목적으로 직업·검토 규모·연락처를 수집하는 데 동의합니다. (출시 안내 후 또는 요청 시 즉시 삭제)</span>
+      </label>
+      <button class="calc-btn" id="proSubmitBtn" type="button" style="width:100%; margin-top:0; background:var(--accent); border-color:var(--accent);">사전 신청 완료하기</button>
+    </div>
+    <div id="proDoneView" style="display:none; text-align:center; padding:12px 0;">
+      <h3 style="margin:0 0 8px; color:var(--ink-deep);">신청 완료! 감사합니다</h3>
+      <p style="margin:0; font-size:13.5px; line-height:1.7; color:var(--ink-deep);">PRO가 준비되면 남겨주신 연락처로 가장 먼저 알려드릴게요.<br>그동안 무료 계산기는 지금처럼 그대로 쓰실 수 있습니다.</p>
+    </div>
+  </div>
 </div>
 
 <div id="infoModal" style="display:none; position:fixed; inset:0; background:rgba(11,30,56,0.55); z-index:1000; align-items:center; justify-content:center; padding:20px;">
@@ -6800,6 +6869,7 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     '지역: ' + regionSel.selectedOptions[0].textContent + ' · 용도지역: ' + zoneName + '<br>' +
     '대지면적: ' + site.toLocaleString(undefined,{maximumFractionDigits:2}) + ' ㎡ · 조회일: ' + new Date().toISOString().slice(0,10);
 
+  if (typeof gtag === 'function') { gtag('event', 'search_complete', { zone: zoneName }); }
   logToSheet({
     addr: Array.from(document.querySelectorAll('.addrInputRow')).map(el => el.value.trim()).filter(v => v).join(', '),
     zone: zoneName,
@@ -7031,6 +7101,67 @@ document.addEventListener('click', (e) => {
   if (!link) return;
   e.preventDefault();
   showInfoModal(link.dataset.title, link.dataset.body);
+});
+
+// ---------- PRO 사전 신청 (유료 수요 테스트, 2026-11-27) ----------
+// 결제는 받지 않고 "이 가격이면 쓰겠다"는 사람이 몇 명인지 센다. 신청 내용은 기존 조회 기록과 같은
+// 구글시트로 보내되, 시트 스크립트가 어떤 칸을 쓰든 눈에 띄도록 addr 칸 맨 앞에 [PRO사전신청]을 붙임.
+// 가격을 바꿔 테스트하려면 아래 두 값만 수정하면 화면 전체에 반영됨.
+const PRO_PRICE_REGULAR = 29000;
+const PRO_PRICE_EARLY = 14900;
+document.querySelectorAll('.proPriceRegular').forEach(el => { el.textContent = PRO_PRICE_REGULAR.toLocaleString(); });
+document.querySelectorAll('.proPriceEarly').forEach(el => { el.textContent = PRO_PRICE_EARLY.toLocaleString(); });
+
+const proModal = document.getElementById('proModal');
+const PRO_SIGNED_KEY = 'pb.proSignedUp';
+function proTrack(name, params) {
+  if (typeof gtag === 'function') gtag('event', name, Object.assign({ price_early: PRO_PRICE_EARLY }, params || {}));
+}
+function openProModal(source) {
+  const done = localStorage.getItem(PRO_SIGNED_KEY) === '1';
+  document.getElementById('proFormView').style.display = done ? 'none' : 'block';
+  document.getElementById('proDoneView').style.display = done ? 'block' : 'none';
+  proModal.style.display = 'flex';
+  proTrack('pro_presale_open', { source: source });
+}
+document.getElementById('proOpenBtn').addEventListener('click', () => openProModal('result_card'));
+document.getElementById('proCloseBtn').addEventListener('click', () => { proModal.style.display = 'none'; });
+proModal.addEventListener('click', (e) => { if (e.target === proModal) proModal.style.display = 'none'; });
+
+// 결과 카드가 실제로 화면에 보였는지(노출 수) — 신청률 = 신청 수 ÷ 노출 수 계산용
+if ('IntersectionObserver' in window) {
+  let proSeenOnce = false;
+  new IntersectionObserver((entries) => {
+    if (!proSeenOnce && entries.some(en => en.isIntersecting)) { proSeenOnce = true; proTrack('pro_card_view'); }
+  }, { threshold: 0.5 }).observe(document.getElementById('proCard'));
+}
+
+document.getElementById('proSubmitBtn').addEventListener('click', () => {
+  const job = document.getElementById('proJob').value;
+  const volume = document.getElementById('proVolume').value;
+  const contact = document.getElementById('proContact').value.trim();
+  const wish = document.getElementById('proWish').value.trim();
+  if (!job || !volume) { alert('하시는 일과 검토 규모를 선택해주세요.'); return; }
+  const looksEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+  const looksPhone = /^01[0-9]-?\d{3,4}-?\d{4}$/.test(contact);
+  if (!looksEmail && !looksPhone) { alert('이메일 또는 휴대폰 번호를 정확히 입력해주세요.'); return; }
+  if (!document.getElementById('proAgree').checked) { alert('연락처 수집에 동의해주셔야 신청할 수 있습니다.'); return; }
+
+  const lastAddr = Array.from(document.querySelectorAll('.addrInputRow')).map(el => el.value.trim()).filter(v => v).join(', ');
+  logToSheet({
+    type: 'pro_presale',
+    addr: '[PRO사전신청] ' + job + ' / ' + volume + ' / ' + contact + (wish ? ' / 희망기능: ' + wish : ''),
+    zone: job,
+    area: volume,
+    buildArea: contact,
+    floorArea: wish,
+    overlayRisk: '가격:' + PRO_PRICE_EARLY + ' / 마지막조회:' + (lastAddr || '-'),
+    job: job, volume: volume, contact: contact, wish: wish, price: PRO_PRICE_EARLY,
+  });
+  proTrack('pro_presale_submit', { job: job, volume: volume });
+  localStorage.setItem(PRO_SIGNED_KEY, '1');
+  document.getElementById('proFormView').style.display = 'none';
+  document.getElementById('proDoneView').style.display = 'block';
 });
 </script>
 </body>
