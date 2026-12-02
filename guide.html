@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<!-- Google tag (gtag.js) — 계산기와 같은 속성으로 안내서 방문도 집계 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6MB3WXZR5T"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-6MB3WXZR5T');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사용 안내서 — 인허가 브릿지 건축 법규 계산기</title>
+<meta name="description" content="인허가 브릿지 사용법: 주소 입력 한 번으로 건폐율·용적률·층수 제한과 개발 규제를 확인하는 방법, 결과 읽는 법, 자주 묻는 질문.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="인허가 브릿지">
+<meta property="og:title" content="3분 사용 안내서 — 인허가 브릿지">
+<meta property="og:description" content="주소 한 줄로 이 땅에 무엇을 얼마나 지을 수 있는지 확인하는 법. 결과 읽는 법과 자주 묻는 질문까지.">
+<meta property="og:image" content="https://changho105-dotcom.github.io/permit-bridge/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root{ --ink:#14315C; --ink-deep:#0B1E38; --paper:#EEF2F6; --accent:#E8792B; --line:rgba(20,49,92,0.14); }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink-deep); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Malgun Gothic',sans-serif; line-height:1.75; }
+  .wrap{ max-width:720px; margin:0 auto; padding:28px 18px 60px; }
+  .eyebrow{ color:var(--accent); font-weight:700; font-size:13px; letter-spacing:0.03em; }
+  h1{ font-size:28px; line-height:1.35; margin:6px 0 10px; color:var(--ink); }
+  h2{ font-size:19px; margin:36px 0 12px; color:var(--ink); padding-bottom:6px; border-bottom:2px solid var(--line); }
+  h3{ font-size:15.5px; margin:18px 0 6px; color:var(--ink); }
+  p, li{ font-size:15px; }
+  .lead{ font-size:16px; }
+  .cta{ display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; font-size:16px; padding:14px; border-radius:10px; margin:18px 0; }
+  .cta.secondary{ background:transparent; color:var(--ink); border:1.5px solid var(--ink); }
+  .card{ background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:16px 18px; margin:12px 0; }
+  .steps{ counter-reset:step; list-style:none; padding:0; margin:0; }
+  .steps li{ counter-increment:step; position:relative; padding:0 0 14px 44px; }
+  .steps li::before{ content:counter(step); position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%; background:var(--ink); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; background:#fff; border-radius:10px; overflow:hidden; }
+  th, td{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ background:var(--ink); color:#fff; font-weight:600; }
+  .tag{ display:inline-block; font-size:12px; font-weight:700; padding:1px 8px; border-radius:999px; }
+  .tag.block{ background:#FDE4E1; color:#B3261E; }
+  .tag.note{ background:#FFF1DE; color:#9A4D00; }
+  .warn{ background:#FFF8F1; border-left:4px solid var(--accent); padding:12px 14px; border-radius:6px; font-size:14px; }
+  details{ background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:12px 16px; margin:8px 0; }
+  summary{ font-weight:700; cursor:pointer; color:var(--ink); }
+  footer{ margin-top:40px; font-size:12.5px; opacity:0.75; }
+  a{ color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">인허가 브릿지 · 사용 안내서</div>
+  <h1>주소 한 줄로<br>"이 땅에 얼마나 지을 수 있나" 확인하기</h1>
+  <p class="lead">땅을 보러 가기 전, 계약하기 전, 설계를 맡기기 전에 <b>3초면 끝나는 사전 검토</b>입니다. 회원가입 없이 무료로 쓸 수 있습니다.</p>
+  <a class="cta calc-link" href="./법규계산기.html">지금 바로 주소 넣어보기 →</a>
+
+  <h2>이런 분께 필요합니다</h2>
+  <div class="card">
+    <ul style="margin:0; padding-left:20px;">
+      <li><b>땅을 사려는 분·건축주</b> — 계약 전에 "여기 집(건물) 지을 수 있는 땅인가?" 먼저 확인</li>
+      <li><b>공인중개사</b> — 손님에게 토지 브리핑할 때 건폐율·용적률·규제를 바로 보여주기</li>
+      <li><b>설계사무소·건축사</b> — 상담 전화 받자마자 대지 조건 1차 검토</li>
+      <li><b>시행·개발 실무자</b> — 여러 필지를 합쳐 개발 규모 빠르게 가늠</li>
+    </ul>
+  </div>
+
+  <h2>사용법 — 딱 3단계</h2>
+  <ol class="steps">
+    <li><b>주소 입력</b><br>지번 주소를 넣고 「조회」를 누릅니다. 예: <code>경기 하남시 신장동 123-4</code><br>
+      필지가 여러 개(합필 개발)라면 「+ 필지 추가」로 늘리면 면적이 자동으로 합산됩니다.</li>
+    <li><b>자동으로 채워지는 정보 확인</b><br>용도지역·대지면적·지목을 공공 데이터(브이월드)에서 찾아 자동으로 넣고, 지도에 필지 위치와 주변 용도지역 색을 보여줍니다.</li>
+    <li><b>결과 보기</b><br>최대 건축면적·최대 연면적이 바로 나옵니다. 「건물 용도」(단독주택, 다세대, 근린생활시설 등)를 고르면 <b>층수 제한</b>까지 함께 계산됩니다.</li>
+  </ol>
+  <p style="font-size:14px;">주소 검색이 안 되면 아래쪽 「또는 직접 입력」에서 지역·용도지역·대지면적을 손으로 넣어도 계산됩니다.</p>
+
+  <h2>결과 읽는 법</h2>
+  <table>
+    <tr><th style="width:34%;">항목</th><th>뜻</th></tr>
+    <tr><td>최대 건축면적</td><td>건물 바닥이 땅을 덮을 수 있는 최대 넓이 (대지면적 × 건폐율)</td></tr>
+    <tr><td>최대 연면적</td><td>모든 층 바닥면적을 합친 최대 넓이 (대지면적 × 용적률). 사실상 "지을 수 있는 총 규모"</td></tr>
+    <tr><td>층수 제한</td><td>용도지역·건물 용도에 따라 법으로 정해진 층수 상한 (확정된 경우만 표시)</td></tr>
+    <tr><td><span class="tag block">차단</span> 규제</td><td>개발제한구역, 농업진흥구역, 문화유산 보호구역처럼 <b>원칙적으로 건축이 막히거나 별도 허가가 필요한</b> 규제. 이게 뜨면 계약 전에 반드시 관할 기관에 확인하세요.</td></tr>
+    <tr><td><span class="tag note">참고</span> 규제</td><td>토지거래허가구역, 지구단위계획구역처럼 <b>건축은 가능하지만 추가 조건·절차가 붙는</b> 규제</td></tr>
+    <tr><td>일조 높이 계산</td><td>정북 방향 이웃 땅 경계까지 거리를 넣으면, 일조권 때문에 올릴 수 있는 최고 높이를 계산</td></tr>
+  </table>
+
+  <h3>결과 활용하기</h3>
+  <ul>
+    <li><b>PDF로 저장</b> — 결과 아래 「이 결과 PDF로 저장」을 누르면 주소·용도지역·조회일이 들어간 자료로 저장됩니다. 손님 브리핑·사내 보고에 그대로 쓰세요.</li>
+    <li><b>건축사·설계 상담 신청</b> — 이름과 연락처를 넣으면 계산 결과와 함께 상담 신청 문자가 전송됩니다 (휴대폰에서 작동).</li>
+    <li><b>최근 검색</b> — 최근 조회한 주소가 버튼으로 남아 다시 누르면 바로 재조회됩니다.</li>
+  </ul>
+
+  <h2>다른 서비스와 다른 점</h2>
+  <div class="card">
+    <p style="margin:0 0 8px;"><b>1. AI 추정이 아닙니다.</b> 국토계획법·건축법 원문과 지자체 조례를 직접 확인해 계산합니다. 조례가 확인되지 않은 지역은 <b>추정치를 보여주지 않습니다</b> — 틀린 숫자보다 "모름"이 낫다는 원칙입니다.</p>
+    <p style="margin:0;"><b>2. 못 짓는 땅부터 알려드립니다.</b> 건축법 시행령이 정한 관련 법률의 지역·지구를 대조해, 숫자보다 먼저 「차단」 규제를 경고합니다.</p>
+  </div>
+
+  <div class="warn">
+    <b>꼭 알아두세요.</b> 계산 결과는 사전 검토용 참고 자료이며 법적 효력이 없습니다. 지구단위계획, 건축선 지정, 가로구역별 최고높이처럼 개별 고시로 정해지는 내용은 반영되지 않을 수 있으니, 최종 확인은 관할 구청과 건축사를 통해 진행하세요. 현재 조례 검증은 서울·경기·인천 위주로 되어 있습니다.
+  </div>
+
+  <h2>자주 묻는 질문</h2>
+  <details><summary>정말 무료인가요? 회원가입이 필요한가요?</summary>
+    <p>네, 무료이고 가입 없이 바로 씁니다. 실무자용 기능(제출용 보고서, 조회 기록 저장, 여러 필지 일괄 검토)을 담은 PRO를 준비 중이며, 결과 화면에서 사전 신청을 받고 있습니다.</p></details>
+  <details><summary>주소를 넣었는데 못 찾는다고 나와요.</summary>
+    <p>도로명 주소보다 <b>지번 주소</b>(○○동 123-4)가 정확합니다. 시·군·구를 앞에 붙여보세요. 그래도 안 되면 「또는 직접 입력」으로 계산할 수 있습니다.</p></details>
+  <details><summary>건폐율·용적률 숫자가 안 나오는 지역이 있어요.</summary>
+    <p>조례 원문을 아직 확인하지 못한 지역입니다. 추정치를 보여주지 않는 것이 이 서비스의 원칙이라 비워둡니다. 필요한 지역을 「불편사항·의견 보내기」로 알려주시면 우선 추가하겠습니다.</p></details>
+  <details><summary>휴대폰에서도 되나요?</summary>
+    <p>네. 휴대폰 크롬·사파리에서 그대로 쓰시면 되고, 「홈 화면에 추가」하면 앱처럼 열 수 있습니다.</p></details>
+  <details><summary>입력한 주소가 저장되나요?</summary>
+    <p>서비스 개선을 위한 통계(주소·용도지역·면적·결과)만 기록하며, 이름·연락처는 상담이나 사전 신청을 직접 하실 때만 받습니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 확인하세요.</p></details>
+
+  <a class="cta calc-link" href="./법규계산기.html">내 땅 주소로 확인해보기 →</a>
+  <a class="cta secondary" href="#" id="shareBtn">이 안내서 공유하기</a>
+
+  <footer>
+    인허가 브릿지 · 건축 법규 사전 검토 도구 · 의견은 계산기 하단 「불편사항·의견 보내기」로 보내주세요.
+  </footer>
+</div>
+<script>
+  // 홍보 링크의 utm 꼬리표를 계산기로 그대로 넘겨서, 안내서를 거쳐 들어온 사람도 채널별로 집계되게 함
+  document.querySelectorAll('.calc-link').forEach(a => {
+    a.href = './법규계산기.html' + location.search;
+    a.addEventListener('click', () => { if (typeof gtag === 'function') gtag('event', 'guide_cta_click'); });
+  });
+  document.getElementById('shareBtn').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const url = location.origin + location.pathname;
+    const data = { title: '인허가 브릿지 사용 안내서', text: '주소만 넣으면 건폐율·용적률·규제까지 3초 만에 확인하는 무료 건축 법규 계산기', url };
+    if (typeof gtag === 'function') gtag('event', 'guide_share_click');
+    if (navigator.share) { try { await navigator.share(data); } catch (_) {} return; }
+    try { await navigator.clipboard.writeText(url); alert('링크를 복사했습니다. 카톡에 붙여넣어 보내세요.'); }
+    catch (_) { prompt('아래 링크를 복사해서 보내세요.', url); }
+  });
+</script>
+</body>
+</html>
