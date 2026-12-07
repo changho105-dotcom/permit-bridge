@@ -283,6 +283,36 @@
     box-shadow:0 0 0 3px rgba(20,49,92,0.12);
   }
 
+  /* 건축·굴착 공사 인허가 점검 카드 (2026-12-07) */
+  .pg-box{margin-top:14px; padding:14px; border:1.5px solid var(--ink); border-radius:10px; background:#fff;}
+  .pg-title{font-size:15.5px; font-weight:700; color:var(--ink-deep);}
+  .pg-tag{display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; background:var(--paper); color:var(--ink); font-size:11px; font-weight:600; vertical-align:middle;}
+  .pg-sub{font-size:12.5px; color:var(--text-muted); line-height:1.6; margin:6px 0 10px;}
+  .pg-form{margin:12px 0 4px; padding:12px; background:var(--paper); border-radius:8px;}
+  .pg-formtitle{font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:8px;}
+  .pg-form .field{margin-bottom:10px; min-width:0;}
+  .pg-item{margin-top:8px; padding:10px 12px; border-left:4px solid var(--paper-line-strong); background:#FAFBFC; border-radius:0 8px 8px 0; font-size:13px; line-height:1.65; color:var(--ink-deep);}
+  .pg-item.yes{border-left-color:var(--warn); background:#FDF3F3;}
+  .pg-item.check{border-left-color:var(--accent); background:#FDF3EA;}
+  .pg-item.no{border-left-color:var(--success); background:#F3F9F6;}
+  .pg-item.input{border-left-color:var(--paper-line-strong);}
+  .pg-item .pg-h{display:flex; align-items:flex-start; gap:8px; font-weight:700; font-size:13.5px;}
+  .pg-chip{flex:0 0 auto; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:700; color:#fff; background:var(--text-muted); margin-top:2px;}
+  .pg-item.yes .pg-chip{background:var(--warn);}
+  .pg-item.check .pg-chip{background:var(--accent-deep);}
+  .pg-item.no .pg-chip{background:var(--success);}
+  .pg-basis{margin-top:5px; font-size:11.5px; color:var(--text-muted); line-height:1.6;}
+  .pg-law{color:var(--ink); text-decoration:underline;}
+  .pg-ver{color:var(--text-muted);}
+  .pg-sum{margin-top:10px; font-size:13px; font-weight:700; color:var(--ink-deep);}
+  .pg-item details{margin-top:6px; font-size:12.5px;}
+  .pg-item summary{cursor:pointer; color:var(--ink); font-weight:600;}
+  .pg-table-wrap{margin-top:12px; font-size:12.5px;}
+  .pg-table-wrap summary{cursor:pointer; font-weight:700; color:var(--ink);}
+  .pg-table{width:100%; border-collapse:collapse; margin-top:8px; font-size:12px;}
+  .pg-table th, .pg-table td{border:1px solid var(--paper-line-strong); padding:6px 7px; text-align:left; vertical-align:top; line-height:1.55;}
+  .pg-table th{background:var(--paper); color:var(--ink);}
+  .pg-foot{margin-top:12px; font-size:11.5px; color:var(--text-muted); line-height:1.65;}
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
   @media (max-width:520px){ .row2{grid-template-columns:1fr;} }
 
@@ -530,6 +560,71 @@
         <div id="sunlightCalcResult" style="margin-top:8px; font-size:13px;"></div>
       </div>
       <div class="note-box" id="fcNote"></div>
+      <!-- 건축·굴착 공사 인허가 점검(2026-12-07): 철도보호지구·안전관리계획·지하안전평가·건축물 해체 허가.
+           근거 조문은 JS의 PG_BASIS에 모아 두었고, 법령 원문 확인일 2026-12-07 -->
+      <div id="permitGuide" class="pg-box">
+        <div class="pg-title">건축·굴착 공사 인허가 점검 <span class="pg-tag">근거 조문 표시</span></div>
+        <div class="pg-sub">이 지번에서 공사할 때 건축허가 외에 추가로 필요할 수 있는 절차입니다. 아래에 계획 규모를 입력하면 해당 여부를 판정합니다.</div>
+        <div id="pgRail"></div>
+        <div class="pg-form no-print">
+          <div class="pg-formtitle">공사 계획 입력 (선택)</div>
+          <div class="row2">
+            <div class="field"><label for="pgWork">공사 종류</label>
+              <select id="pgWork">
+                <option value="new">건축물 신축·증축·개축</option>
+                <option value="demolish">건축물 해체</option>
+                <option value="other">그 밖의 굴착·토목 공사</option>
+              </select></div>
+            <div class="field"><label for="pgDepth">굴착 깊이 (m)</label>
+              <input type="number" id="pgDepth" placeholder="예: 6.5" min="0" step="0.1" inputmode="decimal">
+              <div class="hint">집수정·엘리베이터 피트·정화조 부분을 뺀 최대 깊이</div></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="pgShoring">흙막이 지보공 설치</label>
+              <select id="pgShoring">
+                <option value="">선택 안 함</option>
+                <option value="yes">설치함 (흙막이 벽 등)</option>
+                <option value="no">설치 안 함 (경사지게 굴착)</option>
+              </select></div>
+            <div class="field"><label for="pgFloors">지상 층수</label>
+              <input type="number" id="pgFloors" placeholder="예: 5" min="0" step="1" inputmode="numeric"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="pgBasement">지하 층수</label>
+              <input type="number" id="pgBasement" placeholder="예: 1" min="0" step="1" inputmode="numeric"></div>
+            <div class="field"><label for="pgArea">연면적 (㎡)</label>
+              <input type="number" id="pgArea" placeholder="예: 1200" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="pgUse">건축물 용도</label>
+              <select id="pgUse">
+                <option value="">선택 안 함</option>
+                <option value="apt">공동주택</option>
+                <option value="nbhd">제1·2종 근린생활시설</option>
+                <option value="factory">공장</option>
+                <option value="factory_ind">공장 (산업단지 안)</option>
+                <option value="warehouse">창고</option>
+                <option value="other">그 밖의 용도</option>
+              </select></div>
+            <div class="field" id="pgDemHeightField" style="display:none;"><label for="pgDemHeight">건축물 높이 (m) — 해체 시</label>
+              <input type="number" id="pgDemHeight" placeholder="예: 9.5" min="0" step="0.1" inputmode="decimal"></div>
+          </div>
+          <div class="field" id="pgDemScopeField" style="display:none;"><label for="pgDemScope">해체 범위</label>
+            <select id="pgDemScope">
+              <option value="">선택 안 함</option>
+              <option value="whole">건축물 전체 해체</option>
+              <option value="partial_nomain">일부 해체 (주요구조부 해체를 수반하지 않음)</option>
+              <option value="partial_main">일부 해체 (주요구조부 해체를 수반함)</option>
+            </select></div>
+        </div>
+        <div id="pgResults"></div>
+        <details class="pg-table-wrap">
+          <summary>판정 기준 한눈에 보기 (조문 근거)</summary>
+          <div id="pgTable"></div>
+        </details>
+        <div class="pg-foot">법령 원문 확인일 2026-12-07 (국가법령정보센터). 시행일 이후 개정될 수 있으며, 이 점검은 참고용이라 법적 효력이 없습니다. 최종 판단은 관할 시·군·구청과 전문가 확인이 필요합니다.
+          <b>이 점검이 판정하지 않는 것</b>: 지하안전 소규모 평가 대상 사업(시행령 별표 1), 시설물 안전법상 1·2종 시설물 해당 여부, 지자체 조례(굴토 심의 등), 건축물 해체 신고 사유 중 대통령령이 정하는 건축물.</div>
+      </div>
       <button type="button" id="pdfSaveBtn" class="no-print" style="width:100%; margin-top:12px; padding:11px; border:1.5px solid var(--ink); border-radius:8px; background:transparent; color:var(--ink-deep); font-size:13.5px; cursor:pointer;">이 결과 PDF로 저장</button>
       <!-- 유료 수요 테스트(2026-11-27): 실제 결제 전, "돈 내고 쓸 사람이 있는지"를 사전 신청으로 확인 -->
       <div class="no-print" id="proCard" style="margin-top:16px; padding:16px; border:1.5px solid var(--accent); border-radius:8px; background:#FFF8F1;">
@@ -5614,7 +5709,7 @@ const OVERLAY_RISK_KEYWORDS = [
   { kw: '대공방어협조구역', label: '대공방어협조구역', authority: '관할부대장 (군사기지법상 협의·허가, 대부분 높이제한만 적용)', blocking: false },
   { kw: '상대보호구역', label: '교육환경보호구역(상대보호구역)', authority: '관할 교육청 (교육환경 보호에 관한 법률상 교육환경평가·허가 — 유해시설 용도에만 해당)', blocking: false },
   { kw: '절대보호구역', label: '교육환경보호구역(절대보호구역)', authority: '관할 교육청 (교육환경 보호에 관한 법률상 교육환경평가·허가, 상대보호구역보다 학교에 더 가까워 제한이 강함 — 유해시설 용도에만 해당)', blocking: false },
-  { kw: '철도', label: '철도 관련시설', authority: '국가철도공단·한국철도공사 또는 관할 철도관리청 (철도안전법상 철도보호지구 협의, 대부분 구조·높이 제한만 적용)', blocking: false },
+  { kw: '철도', label: '철도 관련시설', authority: '국가철도공단·한국철도공사 또는 관할 철도관리청 (철도안전법 제45조상 철도보호지구 — 철도경계선에서 30m 이내(노면전차 10m)에서 굴착·형질변경·건축물 신축·증축·인공구조물 설치 등을 하려면 국토교통부장관 또는 시·도지사에 사전 신고해야 하며, 안전운행을 위한 행위 제한·조치 명령을 받을 수 있음. 철도경계선과의 실제 거리는 철도시설관리자·운영기관에 확인 필요)', blocking: false },
   { kw: '지구단위계획구역', label: '지구단위계획구역', authority: '관할 시장·군수·구청장 (지구단위계획 미수립 시 기존 용도지역 기준 그대로 적용되지만, 수립된 경우 용도제한·건폐율·용적률·높이 등의 완화 또는 강화 규정이 지구·지자체별로 전부 다르게 정해져 전국 공통 기준이 없음. 국가 공식 토지이용계획확인원(eum.go.kr)조차 이 부분은 자동 계산하지 못하고 참고자료로만 안내할 정도로 지구단위계획 세부사항은 개별 확인이 필수 — 반드시 관할 구청 도시계획과에 해당 지구단위계획 결정조서를 직접 확인하세요)', blocking: false },
   { kw: '중요시설물보호지구', label: '중요시설물보호지구', authority: '관할 시장·군수·구청장·해당 시설 관리기관 (국토계획법 시행령 제76조 보호지구, 예: 공항이면 한국공항공사·인천국제공항공사)', blocking: false },
   { kw: '표면구역', label: '공항 장애물제한표면구역(수평·원추·전이·진입표면 등)', authority: '한국공항공사·인천국제공항공사 (공항시설법상 장애물 높이제한 협의, 건축 자체는 가능)', blocking: false },
@@ -5664,7 +5759,7 @@ const OVERLAY_RISK_KEYWORDS = [
 
 // 지역지구 감지 결과(아래에서든, 위 목록에서든)에는 항상 이 캐비어트를 붙여서 21개 법령 중 18개만
 // 확인한다는 사실을 명시 — "이 목록에 없음 = 완전히 안전"으로 오인하지 않도록 함
-const OVERLAY_COVERAGE_NOTE = '이 검사는 건축법 시행령 제10조 관련 법령 21개 중 18개 항목을 기준으로 합니다. <b>택지개발지구</b>(대부분 공공주택지구로 대체되어 이 앱이 감지하는 경우가 많음) 지정 여부와 <b>부설주차장·교통영향평가</b> 관련 절차는 이 앱에서 확인되지 않으니 관할 시·군·구청에 별도로 확인하세요. <b>지하철역사·지하철 지하구조물 인접 여부(지하안전영향평가 대상 여부)</b>도 토지이용계획 데이터에 등재되지 않아 이 앱이 감지할 수 없으니, 지하철역 인근 부지는 반드시 관할 철도·도시철도 운영기관(서울교통공사 등)에 별도로 확인하세요.';
+const OVERLAY_COVERAGE_NOTE = '이 검사는 건축법 시행령 제10조 관련 법령 21개 중 18개 항목을 기준으로 합니다. <b>택지개발지구</b>(대부분 공공주택지구로 대체되어 이 앱이 감지하는 경우가 많음) 지정 여부와 <b>부설주차장·교통영향평가</b> 관련 절차는 이 앱에서 확인되지 않으니 관할 시·군·구청에 별도로 확인하세요. <b>철도·지하철 인접 여부</b>는 토지이용계획 데이터에는 없어, 아래 "건축·굴착 공사 인허가 점검"에서 도시계획 교통시설 지도 데이터로 별도 감지합니다. 이 데이터에 없는 노선·역이 있어 감지되지 않아도 철도보호지구가 아니라는 뜻은 아니니, 지하철·철도 인근 부지는 관할 철도·도시철도 운영기관(국가철도공단·서울교통공사 등)에 확인하세요.';
 
 // 반환값: { risks: [...], checked: true/false } — checked=false(조회 자체가 실패)와 risks=[](정상 조회했는데
 // 해당사항 없음)을 구분해야 함. 조회 실패를 "위험 없음"으로 오인해 확정 계산을 보여주면 안 되기 때문(애매한
@@ -6177,6 +6272,7 @@ addrSearchBtn.addEventListener('click', async () => {
   multiZoneWeighted = null;
   lastOverlayRisks = null;
   lastLandCategoryInfo = null;
+  railLookupToken++; lastRailInfo = null; // 이전 검색의 철도 인접 결과 폐기(늦게 오는 이전 응답도 무시)
   updateConsultButtonLabel();
 
   addrResultBox.style.display = 'none';
@@ -6333,6 +6429,7 @@ addrSearchBtn.addEventListener('click', async () => {
     addrResultBox.style.display = 'block';
     addrResultBox.innerHTML = html;
     lastLookupForCad = { okResults, totalArea, missingAreaCount, zoneConsistent, addrs };
+    startRailLookup(okResults); // 철도·지하철 인접(철도보호지구) 감지 — 결과는 아래 "건축·굴착 공사 인허가 점검" 카드에 표시
     const drawCadBtnEl = document.getElementById('drawCadBtn');
     if (drawCadBtnEl) drawCadBtnEl.addEventListener('click', openCadWithHandoff);
     // 층별개요(건축HUB API)는 조회가 유독 느려서(실측 3초+) 나머지 결과와 분리해 별도로 기다림 —
@@ -6559,6 +6656,414 @@ function renderRiskItem(r, authorityPrefix) {
     '<br><span style="font-size:12.5px; color:var(--text-muted);">' + (authorityPrefix || '') + summary + '</span> ' +
     '<a href="#" class="riskInfoLink" data-title="' + escapeHtmlAttr(r.label) + '" data-body="' + escapeHtmlAttr(fullBody) + '" style="font-size:12.5px; text-decoration:underline; white-space:nowrap;">자세히</a></div>';
 }
+
+// =====================================================================================
+// 건축·굴착 공사 인허가 점검 (2026-12-07 추가)
+// Kevin 지시: "지번을 검색하면 해야 하는 모든 건축 관련 인허가가 대상" — 이 앱은 설계사무실을 대신하는
+// 길라잡이라 근거 없는 말은 쓰지 않는다. 아래 모든 규칙은 2026-12-07 국가법령정보센터 원문으로 직접 확인한 조문만
+// 사용(PG_BASIS에 조문·시행일 보관). 원문으로 확인하지 못한 것(지하안전 소규모평가 별표 1, 시설물안전법 1·2종,
+// 지자체 굴토 심의 조례 등)은 판정하지 않고 "확인 필요"로만 표시한다.
+// 해석 메모: 건설기술진흥법 시행령 제101조의2①3호의 "높이 2미터 이상인 흙막이 지보공"에서 '높이'는 지보공이
+// 받치는 굴착면 높이=굴착 깊이로 보고, 지보공을 설치하지 않는 경사(오픈컷) 굴착은 이 항목 대상이 아니다
+// (조문 문언 + 구조 원리 + 건설업 실무 판단, Kevin 확정 2026-12-07 — 조문에 정의 규정은 없고 공식 질의회신은 못 찾음).
+// 철도 인접은 VWorld 도시계획 교통시설(LT_C_UPISUQ152) 철도 폴리곤으로 감지하되, 그 데이터에 없는 노선·역이 있어
+// "감지 안 됨 = 없음"이 아님을 항상 함께 표시한다(중화동 305-42는 감지, 강남역 등은 누락 확인).
+// =====================================================================================
+const PG_CHECKED_AT = '2026-12-07';
+const PG_LAWURL = (law, art) => encodeURI('https://www.law.go.kr/법령/' + law + '/' + art);
+const PG_BASIS = {
+  rail45:  { t: '철도안전법 제45조①', u: PG_LAWURL('철도안전법', '제45조'), v: '시행 2026.3.3.' },
+  s101_2:  { t: '건설기술진흥법 시행령 제101조의2①3호', u: PG_LAWURL('건설기술진흥법시행령', '제101조의2'), v: '시행 2026.6.9.' },
+  s98_5_2: { t: '같은 시행령 제98조①5의2호', u: PG_LAWURL('건설기술진흥법시행령', '제98조'), v: '시행 2026.6.9.' },
+  s98_2:   { t: '건설기술진흥법 시행령 제98조①2호', u: PG_LAWURL('건설기술진흥법시행령', '제98조'), v: '시행 2026.6.9.' },
+  s98_4:   { t: '건설기술진흥법 시행령 제98조①4호', u: PG_LAWURL('건설기술진흥법시행령', '제98조'), v: '시행 2026.6.9.' },
+  s98_4_2: { t: '건설기술진흥법 시행령 제98조①4의2호', u: PG_LAWURL('건설기술진흥법시행령', '제98조'), v: '시행 2026.6.9.' },
+  s98_1:   { t: '건설기술진흥법 시행령 제98조①1호', u: PG_LAWURL('건설기술진흥법시행령', '제98조'), v: '시행 2026.6.9.' },
+  l62:     { t: '건설기술진흥법 제62조①·⑪', u: PG_LAWURL('건설기술진흥법', '제62조'), v: '시행 2025.10.1.' },
+  l62_2:   { t: '건설기술진흥법 제62조의2①', u: PG_LAWURL('건설기술진흥법', '제62조의2'), v: '시행 2025.10.1.' },
+  s101_5:  { t: '건설기술진흥법 시행령 제101조의5', u: PG_LAWURL('건설기술진흥법시행령', '제101조의5'), v: '시행 2026.6.9.' },
+  l88:     { t: '건설기술진흥법 제88조 7·8호(벌칙)', u: PG_LAWURL('건설기술진흥법', '제88조'), v: '시행 2025.10.1.' },
+  csi:     { t: '건설기술진흥법 시행령 제101조의4(CSI)', u: PG_LAWURL('건설기술진흥법시행령', '제101조의4'), v: '시행 2026.6.9.' },
+  ug14:    { t: '지하안전관리에 관한 특별법 제14조①15의2호', u: PG_LAWURL('지하안전관리에관한특별법', '제14조'), v: '시행 2025.5.27.' },
+  ug19_2:  { t: '같은 법 제19조의2', u: PG_LAWURL('지하안전관리에관한특별법', '제19조의2'), v: '시행 2025.5.27.' },
+  ugs13:   { t: '지하안전관리에 관한 특별법 시행령 제13조①1호', u: PG_LAWURL('지하안전관리에관한특별법시행령', '제13조'), v: '시행 2026.2.1.' },
+  ugs23:   { t: '같은 시행령 제23조', u: PG_LAWURL('지하안전관리에관한특별법시행령', '제23조'), v: '시행 2026.2.1.' },
+  bm30:    { t: '건축물관리법 제30조', u: PG_LAWURL('건축물관리법', '제30조'), v: '시행 2025.6.4.' },
+};
+function pgBasisHtml(keys) {
+  if (!keys || keys.length === 0) return '';
+  return '<div class="pg-basis">근거: ' + keys.map(k => {
+    const b = PG_BASIS[k];
+    return '<a class="pg-law" href="' + b.u + '" target="_blank" rel="noopener">' + b.t + '</a><span class="pg-ver"> (' + b.v + ')</span>';
+  }).join(' · ') + ' · 원문 확인 ' + PG_CHECKED_AT + '</div>';
+}
+
+// ---- 철도 인접 감지 (좌표 계산) ----
+let lastRailInfo = null;      // null=아직 검색 없음 / {loading:true} / {checked:false} / {checked:true, hits:[{name,dist}], minD}
+let railLookupToken = 0;      // 검색을 연달아 했을 때 늦게 도착한 이전 응답을 버리기 위한 번호
+
+function pgPolysOf(geom) {
+  // GeoJSON Polygon/MultiPolygon → [{outer:[[lon,lat],...], holes:[[...],...]}]
+  if (!geom || !geom.coordinates) return [];
+  if (geom.type === 'Polygon') return [{ outer: geom.coordinates[0], holes: geom.coordinates.slice(1) }];
+  if (geom.type === 'MultiPolygon') return geom.coordinates.map(p => ({ outer: p[0], holes: p.slice(1) }));
+  return [];
+}
+function pgProjRing(ring, lon0, lat0) {
+  const kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110574;
+  return ring.map(c => [(c[0] - lon0) * kx, (c[1] - lat0) * ky]);
+}
+function pgInRing(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function pgInPoly(x, y, poly) {
+  if (!pgInRing(x, y, poly.outer)) return false;
+  return !poly.holes.some(h => pgInRing(x, y, h));
+}
+function pgPtSegDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 === 0 ? 0 : ((px - ax) * dx + (py - ay) * dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  const cx = ax + t * dx, cy = ay + t * dy;
+  return Math.hypot(px - cx, py - cy);
+}
+function pgSegCross(a, b, c, d) {
+  const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const o1 = o(a, b, c), o2 = o(a, b, d), o3 = o(c, d, a), o4 = o(c, d, b);
+  return (o1 * o2 < 0) && (o3 * o4 < 0);
+}
+// 두 도형(미터 좌표 폴리곤 목록) 사이 최단거리(m). 겹치거나 포함되면 0.
+function pgMinDist(polysA, polysB) {
+  let ax0 = Infinity, ay0 = Infinity, ax1 = -Infinity, ay1 = -Infinity;
+  polysA.forEach(p => p.outer.forEach(c => { ax0 = Math.min(ax0, c[0]); ay0 = Math.min(ay0, c[1]); ax1 = Math.max(ax1, c[0]); ay1 = Math.max(ay1, c[1]); }));
+  // 포함 판정: A의 꼭짓점이 B 안, 또는 B의 꼭짓점이 A 안
+  for (const pa of polysA) for (const c of pa.outer) for (const pb of polysB) if (pgInPoly(c[0], c[1], pb)) return 0;
+  for (const pb of polysB) for (const c of pb.outer) {
+    if (c[0] < ax0 - 5 || c[0] > ax1 + 5 || c[1] < ay0 - 5 || c[1] > ay1 + 5) continue;
+    for (const pa of polysA) if (pgInPoly(c[0], c[1], pa)) return 0;
+  }
+  const PAD = 300;
+  let minD = Infinity;
+  const ringsA = []; polysA.forEach(p => { ringsA.push(p.outer); p.holes.forEach(h => ringsA.push(h)); });
+  const ringsB = []; polysB.forEach(p => { ringsB.push(p.outer); p.holes.forEach(h => ringsB.push(h)); });
+  for (const rb of ringsB) {
+    for (let i = 0; i < rb.length - 1; i++) {
+      const c = rb[i], d = rb[i + 1];
+      if (Math.max(c[0], d[0]) < ax0 - PAD || Math.min(c[0], d[0]) > ax1 + PAD || Math.max(c[1], d[1]) < ay0 - PAD || Math.min(c[1], d[1]) > ay1 + PAD) continue;
+      for (const ra of ringsA) {
+        for (let j = 0; j < ra.length - 1; j++) {
+          const a = ra[j], b = ra[j + 1];
+          if (pgSegCross(a, b, c, d)) return 0;
+          const m = Math.min(
+            pgPtSegDist(a[0], a[1], c[0], c[1], d[0], d[1]), pgPtSegDist(b[0], b[1], c[0], c[1], d[0], d[1]),
+            pgPtSegDist(c[0], c[1], a[0], a[1], b[0], b[1]), pgPtSegDist(d[0], d[1], a[0], a[1], b[0], b[1]));
+          if (m < minD) minD = m;
+        }
+      }
+    }
+  }
+  return minD;
+}
+
+// 부지 주변 약 120m 안의 철도(도시철도 포함) 시설 구역을 찾아 최단거리를 구함.
+// VWorld LT_C_UPISUQ152 = 도시계획 교통시설 결정구역. 철도경계선(가장 바깥쪽 궤도의 끝선)이 아니라
+// "도시계획 결정구역"이라 실제 철도경계선과 다를 수 있고, 데이터에 없는 노선도 있어서 호출하는 쪽에서 항상
+// 그 한계를 같이 표시한다. 조회 실패는 checked:false로 구분(실패를 "없음"으로 오인하지 않도록).
+async function lookupRailAdjacency(okResults) {
+  try {
+    const parcels = okResults.filter(r => r && r.x && r.y);
+    if (parcels.length === 0) return { checked: false };
+    const lon0 = parseFloat(parcels[0].x), lat0 = parseFloat(parcels[0].y);
+    // 조회 범위 = 모든 필지 점/경계의 bbox + 약 120m
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    parcels.forEach(r => {
+      const pts = [[parseFloat(r.x), parseFloat(r.y)]];
+      pgPolysOf(r.boundary).forEach(p => p.outer.forEach(c => pts.push(c)));
+      pts.forEach(c => { x0 = Math.min(x0, c[0]); y0 = Math.min(y0, c[1]); x1 = Math.max(x1, c[0]); y1 = Math.max(y1, c[1]); });
+    });
+    const dLon = 0.0014, dLat = 0.0011;
+    const bbox = (x0 - dLon) + ',' + (y0 - dLat) + ',' + (x1 + dLon) + ',' + (y1 + dLat);
+    const base = 'https://api.vworld.kr/req/data?service=data&request=GetFeature&data=LT_C_UPISUQ152&geomFilter=BOX(' + bbox + ')&format=json&crs=EPSG:4326&size=50&key=' + VWORLD_KEY + '&domain=' + VWORLD_DOMAIN;
+    const isRail = f => { const p = f.properties || {}; return /철도|지하철/.test((p.lcl_nam || '') + (p.mls_nam || '') + (p.dgm_nm || '')); };
+    // 1단계: 좌표 없이 가볍게 — 철도가 없으면 여기서 끝(대부분의 부지)
+    const light = await vworldRequest(base + '&geometry=false');
+    const st = light && light.response && light.response.status;
+    if (st === 'NOT_FOUND') return { checked: true, hits: [], minD: null };
+    if (st !== 'OK') return { checked: false };
+    const lightRail = (light.response.result.featureCollection.features || []).filter(isRail);
+    if (lightRail.length === 0) return { checked: true, hits: [], minD: null };
+    // 2단계: 철도가 있을 때만 좌표를 받아 정확한 거리 계산
+    const full = await vworldRequest(base + '&geometry=true');
+    if (!(full && full.response && full.response.status === 'OK')) return { checked: false };
+    const rails = (full.response.result.featureCollection.features || []).filter(isRail);
+    const parcelPolys = [];
+    parcels.forEach(r => {
+      const polys = pgPolysOf(r.boundary);
+      if (polys.length > 0) polys.forEach(p => parcelPolys.push({ outer: pgProjRing(p.outer, lon0, lat0), holes: [] }));
+      else { // 경계를 못 받은 필지는 점 하나를 아주 작은 사각형(±0.5m)으로 취급
+        const c = pgProjRing([[parseFloat(r.x), parseFloat(r.y)]], lon0, lat0)[0];
+        parcelPolys.push({ outer: [[c[0] - .5, c[1] - .5], [c[0] + .5, c[1] - .5], [c[0] + .5, c[1] + .5], [c[0] - .5, c[1] + .5], [c[0] - .5, c[1] - .5]], holes: [] });
+      }
+    });
+    const byName = {};
+    rails.forEach(f => {
+      const name = (f.properties && f.properties.dgm_nm) || '철도 시설';
+      const rp = pgPolysOf(f.geometry).map(p => ({ outer: pgProjRing(p.outer, lon0, lat0), holes: p.holes.map(h => pgProjRing(h, lon0, lat0)) }));
+      if (rp.length === 0) return;
+      const d = pgMinDist(parcelPolys, rp);
+      if (!(name in byName) || d < byName[name]) byName[name] = d;
+    });
+    const hits = Object.keys(byName).map(n => ({ name: n, dist: byName[n] })).sort((a, b) => a.dist - b.dist);
+    if (hits.length === 0) return { checked: false };
+    return { checked: true, hits, minD: hits[0].dist };
+  } catch (e) {
+    showDebug('철도 인접 조회 실패', e.message);
+    return { checked: false };
+  }
+}
+function startRailLookup(okResults) {
+  const token = ++railLookupToken;
+  lastRailInfo = { loading: true };
+  renderPermitGuide();
+  lookupRailAdjacency(okResults).then(info => {
+    if (token !== railLookupToken) return; // 그 사이 다른 검색이 시작됨 — 이전 응답 버림
+    lastRailInfo = info;
+    renderPermitGuide();
+  });
+}
+
+// ---- 입력 읽기·판정 ----
+function pgNum(id) {
+  const v = parseFloat(document.getElementById(id).value);
+  return isNaN(v) ? null : v;
+}
+function pgItem(status, title, bodyHtml, basisKeys) {
+  const chip = { yes: '해당', check: '확인 필요', no: '해당 없음', input: '입력 필요' }[status];
+  return '<div class="pg-item ' + status + '"><div class="pg-h"><span class="pg-chip">' + chip + '</span><span>' + title + '</span></div>' +
+    (bodyHtml ? '<div>' + bodyHtml + '</div>' : '') + pgBasisHtml(basisKeys) + '</div>';
+}
+const PG_SAFETY_PROCESS_HTML =
+  '<details><summary>안전관리계획 절차·기한·벌칙·CSI 보기</summary>' +
+  '<div style="margin-top:6px;">' +
+  '① 건설사업자가 착공 전에 안전관리계획을 수립해 <b>발주자(건축주)</b>에게 제출·승인을 받고, 발주청이 아닌 민간 발주자는 미리 그 사본을 <b>인·허가기관(건축허가권자)</b>에 제출해 승인을 받아야 합니다(법 제62조①).<br>' +
+  '② 인·허가기관은 제출일부터 <b>20일 이내</b>에 적정·조건부 적정·부적정으로 검토 결과를 통보합니다(시행령 제98조③·⑤).<br>' +
+  '③ 승인한 계획서 사본과 검토결과는 통보일부터 <b>7일 이내</b>에 인·허가기관이 국토교통부장관에게 제출합니다(시행령 제98조⑦, 법 제62조③). 이 자료가 모이는 곳이 건설공사 안전관리 종합정보망 <b>CSI</b>(www.csi.go.kr)입니다(법 제62조⑮, 시행령 제101조의4). 시공사·건축주가 직접 해야 할 접수 경로와 담당 부서는 관할 시·군·구에 확인하세요.<br>' +
+  '④ 안전관리계획을 수립·제출·이행하지 않거나 거짓으로 제출하면 2년 이하 징역 또는 2천만원 이하 벌금, 관계전문가(기술사) 확인 없이 가설구조물 설치공사를 해도 같은 벌칙입니다(법 제88조 7·8호).' +
+  '</div></details>';
+
+function pgEvaluate(inp) {
+  const items = [];
+  let anySafetyYes = false;
+  const { work, depth, shoring, floors, basement, area, use } = inp;
+  const noDepth = depth === null;
+
+  // (1) 흙막이 지보공 2m 이상 — 관계전문가 구조안전성 확인 + 안전관리계획
+  let s1;
+  if (noDepth) {
+    items.push(pgItem('input', '흙막이 지보공 2m 이상 굴착 — 안전관리계획·관계전문가 확인', '굴착 깊이와 흙막이 설치 여부를 입력하면 판정합니다.', ['s101_2', 's98_5_2']));
+  } else if (depth < 2) {
+    s1 = 'no';
+    items.push(pgItem('no', '흙막이 지보공 2m 이상 굴착 — 안전관리계획·관계전문가 확인', '굴착 깊이 ' + depth + 'm로 2m 미만이라 이 항목은 해당 없습니다(대상은 높이 2m <b>이상</b>인 흙막이 지보공).', ['s101_2']));
+  } else if (shoring === 'yes') {
+    s1 = 'yes'; anySafetyYes = true;
+    items.push(pgItem('yes', '흙막이 지보공 2m 이상 굴착 — 안전관리계획·관계전문가 확인',
+      '굴착 깊이 ' + depth + 'm로 2m 이상이고 흙막이 지보공을 설치하므로 <b>① 관계전문가(기술사)의 가설구조물 구조적 안전성 확인</b>(시공 전 시공상세도면·기술사 서명 구조계산서를 공사감독자·건설사업관리기술인에게 제출)과 <b>② 안전관리계획 수립·승인</b> 대상입니다. 관계전문가는 시공 건설사업자에게 고용되지 않은 기술사여야 합니다.' +
+      '<div style="margin-top:4px; font-size:12px; color:var(--text-muted);">‘높이’는 흙막이 지보공이 받치는 굴착면 높이, 곧 굴착 깊이로 보는 실무 해석입니다(조문에 정의 규정은 없고 공식 질의회신은 확인하지 못했습니다).</div>' +
+      PG_SAFETY_PROCESS_HTML, ['s101_2', 's98_5_2', 'l62', 'l88']));
+  } else if (shoring === 'no') {
+    s1 = 'no';
+    items.push(pgItem('no', '흙막이 지보공 2m 이상 굴착 — 안전관리계획·관계전문가 확인',
+      '흙막이 지보공을 설치하지 않고 경사지게 굴착하는 경우는 이 항목(‘흙막이 지보공’ 대상)에 해당하지 않습니다. 다만 아래 다른 기준에는 별개로 해당될 수 있고, 굴착 중 지보공이 필요해지면 다시 판단해야 합니다.' +
+      '<div style="margin-top:4px; font-size:12px; color:var(--text-muted);">경사 굴착 제외는 조문 문언(‘흙막이 지보공’)과 실무 해석에 따른 것이며 공식 질의회신은 확인하지 못했습니다.</div>', ['s101_2']));
+  } else {
+    s1 = 'check';
+    items.push(pgItem('check', '흙막이 지보공 2m 이상 굴착 — 안전관리계획·관계전문가 확인', '굴착 깊이 ' + depth + 'm로 2m 이상입니다. <b>흙막이 지보공 설치 여부</b>를 선택하면 판정합니다. 지보공을 설치하면 관계전문가 확인과 안전관리계획 대상입니다.', ['s101_2', 's98_5_2']));
+  }
+
+  // (2) 지하 10m 이상 굴착 — 안전관리계획
+  let s2;
+  if (!noDepth) {
+    if (depth >= 10) {
+      s2 = 'yes'; anySafetyYes = true;
+      items.push(pgItem('yes', '지하 10m 이상 굴착 — 안전관리계획', '굴착 깊이 ' + depth + 'm로 10m 이상이라 <b>안전관리계획 수립·승인</b> 대상입니다. 굴착 깊이는 집수정(물저장고)·엘리베이터 피트·정화조 굴착 부분을 제외하고 산정하며, 토지에 높낮이 차가 있으면 건축법 시행령 제119조제2항에 따라 산정합니다.' + (s1 === 'yes' ? '' : PG_SAFETY_PROCESS_HTML), ['s98_2', 'l62', 'l88']));
+    } else {
+      s2 = 'no';
+      items.push(pgItem('no', '지하 10m 이상 굴착 — 안전관리계획', '굴착 깊이 ' + depth + 'm로 10m 미만이라 이 항목은 해당 없습니다.', ['s98_2']));
+    }
+  }
+
+  // (3) 층수 기준 안전관리계획
+  let s3;
+  if (work === 'new' && floors !== null) {
+    if (floors >= 16) {
+      s3 = 'check';
+      items.push(pgItem('check', '건축물 층수 — 안전관리계획', '지상 ' + floors + '층입니다. 10층 이상 16층 미만 건축물은 시행령 제98조①4호 대상이고, <b>16층 이상</b>은 시설물 안전법상 1종·2종시설물 건설공사(제98조①1호)에 해당하는지 확인해야 합니다. 이 점검은 시설물 등급을 판정하지 않으니 건축사·시공사에 확인하세요.', ['s98_1', 's98_4']));
+    } else if (floors >= 10) {
+      s3 = 'yes'; anySafetyYes = true;
+      items.push(pgItem('yes', '건축물 층수 — 안전관리계획', '지상 ' + floors + '층으로 10층 이상 16층 미만 건축물의 건설공사라 <b>안전관리계획 수립·승인</b> 대상입니다.' + ((s1 === 'yes' || s2 === 'yes') ? '' : PG_SAFETY_PROCESS_HTML), ['s98_4', 'l62', 'l88']));
+    } else {
+      s3 = 'no';
+      items.push(pgItem('no', '건축물 층수 — 안전관리계획', '지상 ' + floors + '층으로 10층 미만이라 층수 기준으로는 해당 없습니다.', ['s98_4']));
+    }
+  } else if (work === 'demolish' && floors !== null) {
+    if (floors >= 10) {
+      s3 = 'yes'; anySafetyYes = true;
+      items.push(pgItem('yes', '10층 이상 건축물 해체 — 안전관리계획', '해체 대상이 지상 ' + floors + '층(10층 이상)이라 <b>안전관리계획 수립·승인</b> 대상입니다.' + ((s1 === 'yes' || s2 === 'yes') ? '' : PG_SAFETY_PROCESS_HTML), ['s98_4_2', 'l62', 'l88']));
+    } else {
+      s3 = 'no';
+      items.push(pgItem('no', '10층 이상 건축물 해체 — 안전관리계획', '지상 ' + floors + '층으로 10층 미만이라 층수 기준으로는 해당 없습니다.', ['s98_4_2']));
+    }
+  }
+
+  // (4) 소규모안전관리계획 — 신축·증축 2~9층 일정 용도·면적
+  if (work === 'new') {
+    const title = '소규모 안전관리계획 (2층 이상 10층 미만)';
+    if (floors === null || area === null || !use) {
+      items.push(pgItem('input', title, '지상 층수·연면적·건축물 용도를 입력하면 판정합니다.', ['l62_2', 's101_5']));
+    } else if (anySafetyYes) {
+      items.push(pgItem('no', title, '위에서 안전관리계획 대상으로 판정되어 소규모 안전관리계획은 해당 없습니다. 소규모 안전관리계획은 안전관리계획 수립 대상이 아닌 공사에만 적용됩니다.', ['l62_2']));
+    } else if (s1 === 'check' || s3 === 'check' || s1 === undefined) {
+      items.push(pgItem('check', title, '굴착 깊이·흙막이 설치 여부·층수가 확정되어야 판정할 수 있습니다(안전관리계획 대상이면 이 항목은 적용되지 않음).', ['l62_2', 's101_5']));
+    } else if (floors < 2 || floors >= 10) {
+      items.push(pgItem('no', title, '지상 ' + floors + '층이라 이 항목(2층 이상 10층 미만 건축물)에 해당하지 않습니다.', ['s101_5']));
+    } else {
+      const rule = { apt: [1000, '공동주택'], nbhd: [1000, '제1·2종 근린생활시설'], factory: [1000, '공장'], factory_ind: [2000, '산업단지 안 공장'], warehouse: [5000, '창고'] }[use];
+      if (!rule) {
+        items.push(pgItem('no', title, '선택하신 용도는 소규모 안전관리계획 대상 용도(공동주택·제1·2종 근린생활시설·공장·창고)가 아닙니다.', ['s101_5']));
+      } else if (area >= rule[0]) {
+        items.push(pgItem('yes', title, '지상 ' + floors + '층 ' + rule[1] + ' 연면적 ' + area.toLocaleString() + '㎡(기준 ' + rule[0].toLocaleString() + '㎡ <b>이상</b>)라 <b>소규모 안전관리계획 수립·승인</b> 대상입니다. 착공 전 인·허가기관에 제출하면 인·허가기관이 15일 이내에 결과를 통보합니다(시행령 제101조의5②). 법 제62조의2는 안전관리계획 대상이 아닌 건설공사 중 건설사고 위험이 있는 공종이 포함된 경우를 전제로 하며, 계획에는 건설공사 개요·비계 설치계획·안전시설물 설치계획이 포함되어야 합니다(시행령 제101조의6).', ['l62_2', 's101_5']));
+      } else {
+        items.push(pgItem('no', title, '연면적 ' + area.toLocaleString() + '㎡로 ' + rule[1] + ' 기준(' + rule[0].toLocaleString() + '㎡ 이상)에 미달해 해당 없습니다.', ['s101_5']));
+      }
+    }
+  }
+
+  // (5) 지하안전평가
+  if (!noDepth) {
+    const title = '지하안전평가 (굴착 깊이 기준)';
+    if (depth >= 20) {
+      if (work === 'new') {
+        items.push(pgItem('yes', title, '굴착 깊이 ' + depth + 'm로 20m 이상이고 건축물의 건축사업이라 <b>지하안전평가</b> 대상입니다. 승인기관(건축허가권자)이 국토교통부장관에게 협의를 요청하며, 건축허가는 협의가 끝나기 전에도 할 수 있지만 <b>착공신고 수리 전까지는 협의를 끝내야</b> 합니다(법 제19조의2). 평가를 하지 않으면 2년 이하 징역 또는 2천만원 이하 벌금입니다(법 제54조).', ['ug14', 'ugs13', 'ug19_2']));
+      } else {
+        items.push(pgItem('check', title, '굴착 깊이 ' + depth + 'm로 20m 이상입니다. 지하안전평가는 법 제14조①에 열거된 사업(도시개발·도로·철도 건설, 건축물의 건축 등)에 해당할 때 적용되므로, 이 공사가 그 사업에 해당하는지 확인이 필요합니다.', ['ug14', 'ugs13']));
+      }
+    } else if (depth >= 10) {
+      items.push(pgItem('check', title, '굴착 깊이 ' + depth + 'm(10m 이상 20m 미만)입니다. <b>소규모 지하안전평가</b> 대상은 이 깊이 범위에 해당하면서 시행령 별표 1에서 정한 사업이어야 합니다. 이 점검은 별표 1 원문을 확인하지 못해 판정하지 않으니 관할 지자체에 확인하세요.', ['ugs23']));
+    } else {
+      items.push(pgItem('no', title, '굴착 깊이 ' + depth + 'm로 10m 미만이라 지하안전평가(20m 이상)·소규모 지하안전평가(10m 이상 20m 미만)의 깊이 기준에 미달합니다.', ['ugs13', 'ugs23']));
+    }
+  }
+
+  // (6) 건축물 해체 허가·신고
+  if (work === 'demolish') {
+    const title = '건축물 해체 — 허가·신고';
+    const scope = inp.demScope, h = inp.demHeight;
+    const caveat = '<div style="margin-top:4px; font-size:12px; color:var(--text-muted);">신고 대상이어도 건축물 주변 일정 반경 안에 버스 정류장·도시철도 역사 출입구·횡단보도 등 <b>지자체 조례</b>가 정한 시설이 있거나, 외벽에서 건축물 높이 범위 안에 조례가 정한 폭 이상의 도로가 있으면 허가를 받아야 합니다(제30조②). 해체계획서는 건축사사무소 개설신고를 한 자 또는 기술사사무소 등록자가 작성·검토합니다(제30조④·⑤).</div>';
+    if (!scope) {
+      items.push(pgItem('input', title, '해체 범위를 선택하면 허가·신고 여부를 판정합니다.', ['bm30']));
+    } else if (scope === 'partial_nomain') {
+      items.push(pgItem('yes', title, '주요구조부 해체를 수반하지 않는 일부 해체라 <b>신고</b> 대상입니다(신고하면 허가를 받은 것으로 봄). 해체계획서를 첨부해 신고하고, 허가권자가 전문적 검토가 필요하다고 판단하면 건축위원회 심의를 거칩니다(제30조①·⑥).' + caveat, ['bm30']));
+    } else if (scope === 'partial_main') {
+      items.push(pgItem('yes', title, '주요구조부 해체를 수반하는 일부 해체라 신고 대상이 아니며 <b>해체 허가</b>를 받아야 합니다. 허가권자는 건축위원회 심의를 거쳐 허가 여부를 결정합니다(제30조①·⑥).', ['bm30']));
+    } else if (area === null || h === null || floors === null) {
+      items.push(pgItem('input', title, '건물 전체 해체의 신고 가능 기준(연면적 500㎡ 미만·높이 12m 미만·지상·지하 합쳐 3개 층 이하)을 따지려면 연면적·높이·지상 층수를 입력해야 합니다(지하 층수는 비우면 0으로 계산).', ['bm30']));
+    } else {
+      const totalFloors = floors + (basement || 0);
+      const ok = area < 500 && h < 12 && totalFloors <= 3;
+      if (ok) {
+        items.push(pgItem('check', title, '연면적 ' + area.toLocaleString() + '㎡(500㎡ 미만)·높이 ' + h + 'm(12m 미만)·' + totalFloors + '개 층(3개 층 이하)이 모두 충족되어 <b>신고 대상일 수 있습니다</b>. 다만 조례 조건과 그 밖에 대통령령으로 정한 건축물 기준을 이 점검이 확인하지 못했으니, 허가 여부는 관할 허가권자에 확인하세요.' + caveat, ['bm30']));
+      } else {
+        const why = [];
+        if (!(area < 500)) why.push('연면적 500㎡ 이상');
+        if (!(h < 12)) why.push('높이 12m 이상');
+        if (!(totalFloors <= 3)) why.push('지상·지하 합계 ' + totalFloors + '개 층(3개 층 초과)');
+        items.push(pgItem('yes', title, '신고 가능 기준 중 <b>' + why.join(' · ') + '</b>에 해당해 <b>해체 허가</b> 대상입니다. 해체계획서를 첨부해 허가권자에게 신청하고, 허가권자는 건축위원회 심의를 거쳐 결정합니다(제30조①·③·⑥).', ['bm30']));
+      }
+    }
+  }
+  return items;
+}
+
+function renderPgRail() {
+  const el = document.getElementById('pgRail');
+  const info = lastRailInfo;
+  const LIMIT = '<div style="margin-top:4px; font-size:12px; color:var(--text-muted);">이 감지는 지도 데이터(도시계획 교통시설 결정구역)를 쓰며 <b>실제 철도경계선과 다를 수 있고, 일부 노선·역은 이 데이터에 없습니다</b>(대전·광주 도심 구간 등 일부 지역에서 누락을 확인했습니다).</div>';
+  const title = '철도·지하철 인접 (철도보호지구)';
+  if (!info) { el.innerHTML = ''; return; }
+  if (info.loading) { el.innerHTML = pgItem('input', title, '인접 철도 시설을 조회하는 중입니다…', ['rail45']).replace('입력 필요', '조회 중'); return; }
+  if (!info.checked) {
+    el.innerHTML = pgItem('check', title, '철도 인접 여부를 조회하지 못했습니다(네트워크·지도 데이터 오류). 철도·지하철 인근 부지라면 철도시설관리자·운영기관(국가철도공단·한국철도공사·서울교통공사 등)에 직접 확인하세요.', ['rail45']);
+    return;
+  }
+  if (info.hits.length === 0) {
+    el.innerHTML = pgItem('check', title, '부지 주변 약 120m 안에서 이 데이터로는 철도 시설이 <b>감지되지 않았습니다</b>. 그러나 이는 <b>“철도보호지구가 아님”을 뜻하지 않습니다</b>. 지하철·철도 인근 부지라면 철도경계선에서 30m 이내(노면전차는 10m 이내)인지 운영기관에 확인하세요.' + LIMIT, ['rail45']);
+    return;
+  }
+  const names = info.hits.slice(0, 3).map(h => h.name + ' (약 ' + Math.round(h.dist) + 'm)').join(', ');
+  const d = Math.round(info.minD);
+  if (info.minD <= 30) {
+    el.innerHTML = pgItem('yes', title,
+      '철도 시설 구역이 이 부지에서 <b>' + (d === 0 ? '맞닿거나 겹치는 거리' : '약 ' + d + 'm') + '</b>에서 감지되었습니다: ' + names + '.<br>' +
+      '철도경계선에서 30m 이내(노면전차 10m 이내)면 <b>철도보호지구</b>라, 굴착·건축물 신축 등을 하려면 <b>사전 신고</b> 대상입니다. <b>철도시설관리자·운영기관(국가철도공단·서울교통공사 등)에 철도경계선 위치와 신고 절차를 먼저 확인</b>하세요.' +
+      '<details><summary>신고 대상 행위·절차 자세히</summary><div style="margin-top:6px;">철도경계선(가장 바깥쪽 궤도의 끝선)으로부터 30m 이내(노면전차 10m 이내) 지역이 철도보호지구이며, 여기서 <b>토지의 형질변경·굴착, 토석 채취, 건축물의 신축·개축·증축, 인공구조물 설치</b> 등을 하려는 자는 국토교통부장관 또는 시·도지사에게 신고해야 합니다(철도안전법 제45조①). 신고 후에도 철도차량의 안전운행·철도 보호를 위해 행위의 금지·제한이나 조치 명령을 받을 수 있습니다(같은 조 ③).</div></details>' + LIMIT, ['rail45']);
+  } else {
+    el.innerHTML = pgItem('check', title,
+      '감지된 철도 시설 구역이 이 부지에서 약 ' + d + 'm 거리에 있습니다: ' + names + '. 30m 기준보다는 멀지만 이 거리는 도시계획 결정구역 기준이라 실제 철도경계선과 다를 수 있습니다. <b>“철도보호지구가 아님”으로 단정하지 마시고</b> 가까운 부지라면 운영기관에 확인하세요.' + LIMIT, ['rail45']);
+  }
+}
+
+function renderPgTable() {
+  const rows = [
+    ['철도경계선에서 30m 이내(노면전차 10m)에서 굴착·형질변경·건축물 신축 등', '국토교통부장관·시·도지사에 신고', 'rail45'],
+    ['흙막이 지보공(높이=굴착 깊이) 2m 이상', '관계전문가(기술사) 구조안전성 확인 + 안전관리계획 승인', 's101_2'],
+    ['지하 10m 이상 굴착', '안전관리계획 승인', 's98_2'],
+    ['10층 이상 16층 미만 건축물 / 10층 이상 건축물 해체·리모델링', '안전관리계획 승인', 's98_4'],
+    ['2층 이상 10층 미만 + 공동주택·1·2종 근생·공장 1,000㎡ 이상(산단 공장 2,000㎡), 창고 5,000㎡ 이상 (안전관리계획 대상 제외)', '소규모 안전관리계획 승인', 's101_5'],
+    ['굴착 깊이 20m 이상(건축물의 건축 포함)', '지하안전평가 (건축허가 후 착공신고 수리 전까지 협의 완료)', 'ugs13'],
+    ['굴착 깊이 10m 이상 20m 미만', '소규모 지하안전평가 — 별표 1 사업이면 해당(이 점검은 판정 안 함)', 'ugs23'],
+    ['건축물 해체', '허가(건축위원회 심의) 또는 신고', 'bm30'],
+  ];
+  const link = k => '<a class="pg-law" href="' + PG_BASIS[k].u + '" target="_blank" rel="noopener">' + PG_BASIS[k].t + '</a><div class="pg-ver">' + PG_BASIS[k].v + '</div>';
+  document.getElementById('pgTable').innerHTML =
+    '<table class="pg-table"><thead><tr><th>이런 공사면</th><th>필요한 절차</th><th>근거 조문</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + link(r[2]) + '</td></tr>').join('') + '</tbody></table>' +
+    '<div class="pg-foot">‘이상’은 해당 수치를 포함하고 ‘미만’은 포함하지 않습니다. 표의 안전관리계획 대상은 시행령 제98조①에 따른 것이며 이 밖에 발주자·조례가 정하는 공사도 대상이 될 수 있습니다(제98조①6호).</div>';
+}
+
+function renderPermitGuide() {
+  const box = document.getElementById('permitGuide');
+  if (!box) return;
+  renderPgRail();
+  const work = document.getElementById('pgWork').value;
+  document.getElementById('pgDemHeightField').style.display = work === 'demolish' ? 'block' : 'none';
+  document.getElementById('pgDemScopeField').style.display = work === 'demolish' ? 'block' : 'none';
+  const inp = {
+    work, depth: pgNum('pgDepth'), shoring: document.getElementById('pgShoring').value,
+    floors: pgNum('pgFloors'), basement: pgNum('pgBasement'), area: pgNum('pgArea'), use: document.getElementById('pgUse').value,
+    demHeight: pgNum('pgDemHeight'), demScope: document.getElementById('pgDemScope').value,
+  };
+  const items = pgEvaluate(inp);
+  const yes = items.filter(h => h.includes('class="pg-item yes"')).length;
+  const check = items.filter(h => h.includes('class="pg-item check"')).length;
+  const anyInput = inp.depth !== null || inp.floors !== null || inp.area !== null || inp.use || inp.shoring || (work === 'demolish' && inp.demScope);
+  let sum = '';
+  if (anyInput) sum = '<div class="pg-sum">입력 기준 판정: 해당 ' + yes + '건' + (check ? ' · 확인 필요 ' + check + '건' : '') + '</div>';
+  else sum = '<div class="pg-sub" style="margin-top:10px;">굴착 깊이·층수·연면적 등을 입력하면 이 공사에 해당하는 절차를 조문 근거와 함께 보여드립니다.</div>';
+  document.getElementById('pgResults').innerHTML = sum + (anyInput ? items.join('') : '');
+}
+(function initPermitGuide() {
+  renderPgTable();
+  ['pgWork', 'pgDepth', 'pgShoring', 'pgFloors', 'pgBasement', 'pgArea', 'pgUse', 'pgDemHeight', 'pgDemScope'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.addEventListener('input', renderPermitGuide); el.addEventListener('change', renderPermitGuide); }
+  });
+})();
 
 const fcUseTypeSel = document.getElementById('fcUseType');
 const fcHouseFields = document.getElementById('fc-house-fields');
@@ -6887,6 +7392,7 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     : (lastDetectedSigg && CITY_BUILDING_ORDINANCE[lastDetectedSigg]) ? lastDetectedSigg
     : null;
   renderExtraResults(currentBuildArea, currentFloorArea, site, buildingOrdinanceKey, !!juklakRisk);
+  renderPermitGuide();
   resultsBox.style.display = 'block';
 
   // PDF 저장(인쇄) 시 상단에 표시할 요약 — 화면에는 안 보이고 @media print에서만 노출됨
