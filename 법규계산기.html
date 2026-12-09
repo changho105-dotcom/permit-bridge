@@ -622,7 +622,7 @@
           <summary>판정 기준 한눈에 보기 (조문 근거)</summary>
           <div id="pgTable"></div>
         </details>
-        <div class="pg-foot">법령 원문 확인일 2026-12-07 (국가법령정보센터). 시행일 이후 개정될 수 있으며, 이 점검은 참고용이라 법적 효력이 없습니다. 최종 판단은 관할 시·군·구청과 전문가 확인이 필요합니다.
+        <div class="pg-foot">법령 원문 확인일 2026-12-07 (국가법령정보센터). 시행일 이후 개정될 수 있으며, 이 점검은 공개된 법령·조례 기준을 단순 적용한 참고용 모의 점검이며 법적 효력이 없습니다. 최종 판단은 관할 행정청과 등록 건축사 사무소를 통해 확인하시기 바랍니다.
           <b>이 점검이 판정하지 않는 것</b>: 지하안전 소규모 평가 대상 사업(시행령 별표 1), 시설물 안전법상 1·2종 시설물 해당 여부, 지자체 조례(굴토 심의 등), 건축물 해체 신고 사유 중 대통령령이 정하는 건축물.</div>
       </div>
       <button type="button" id="pdfSaveBtn" class="no-print" style="width:100%; margin-top:12px; padding:11px; border:1.5px solid var(--ink); border-radius:8px; background:transparent; color:var(--ink-deep); font-size:13.5px; cursor:pointer;">이 결과 PDF로 저장</button>
@@ -646,8 +646,9 @@
   </div>
 
   <footer>
-    본 계산 결과는 AI의 추정이 아니라 법령 원문과 지자체 조례를 근거로 산출됩니다. 다만 법규 검토를 돕기 위한 참고용 자료이며, 법적 효력이 없습니다.<br>
+    본 계산 결과는 AI의 추정이 아니라 법령 원문과 지자체 조례를 근거로 산출됩니다. 다만 본 결과는 공개된 법령·조례 기준을 단순 적용한 시뮬레이션 수치이며, 단순 참고용 모의 계산자료로서 법적 효력이 없습니다. 실제 건축 가능 여부 및 최종 판단은 관할 행정청과 등록 건축사 사무소를 통해 확인하시기 바랍니다(본 자료 활용에 따른 손해에 대해 운영자는 책임을 지지 않습니다).<br>
     지구단위계획·개발행위허가 제한구역 등 별도 규제가 있을 수 있으니, 최종 확인은 반드시 관할 구청 및 건축사와 진행하세요.<br>
+    계산값이 이상하다면 주소(지번)와 함께 아래 「불편사항·의견 보내기」로 알려주세요. 확인 후 바로잡겠습니다.<br>
     <a href="#" id="feedbackBtn" style="color:inherit; text-decoration:underline;">불편사항·의견 보내기</a>
     ·
     <a href="guide.html" style="color:inherit; text-decoration:underline;">사용 안내서</a>
@@ -7529,7 +7530,7 @@ document.getElementById('consultBtn').addEventListener('click', () => {
 // 사용자 의견·불편사항을 관리자에게 문자로 전달 (별도 서버 없이 sms 링크로, 상담신청과 동일한 방식)
 document.getElementById('feedbackBtn').addEventListener('click', (e) => {
   e.preventDefault();
-  const msg = prompt('불편하셨던 점이나 의견을 자유롭게 적어주세요. 문자 앱이 열리며 전송됩니다.');
+  const msg = prompt('불편하셨던 점, 값이 틀린 것 같은 주소(지번)와 내용, 의견을 자유롭게 적어주세요. 문자 앱이 열리며 전송됩니다.');
   if (!msg || !msg.trim()) return;
 
   const body = '[인허가 브릿지 - 사용자 의견]\n' + msg.trim();
