@@ -15,7 +15,7 @@ const SRC = path.join(ROOT, '법규계산기.html');
 const OUT = path.join(ROOT, '지역');
 const BASE = 'https://changho105-dotcom.github.io/permit-bridge/';
 const RBASE = BASE + encodeURI('지역/');
-const GA_ID = 'G-6MB3WXZR5T';
+const GA_ID = 'G-LETB8ME2ZK';
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 const lines = fs.readFileSync(SRC, 'utf8').split(/\r?\n/);
