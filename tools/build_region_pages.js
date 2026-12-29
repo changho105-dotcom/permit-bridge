@@ -327,6 +327,7 @@ fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => `  <url><loc>${u}</loc><lastmod>${BUILD_DATE}</lastmod></url>`).join('\n') + '\n</urlset>\n', 'utf8');
 
+fs.writeFileSync(path.join(ROOT, 'sitemap.txt'), urls.join('\n') + '\n', 'utf8');  // 구글이 sitemap.xml 을 못 가져올 때 제출용
 console.log('생성 완료:', regions.length, '개 지역 페이지 + index + sitemap.xml');
 const byS = {}; regions.forEach(r => byS[r.short] = (byS[r.short] || 0) + 1);
 console.log(JSON.stringify(byS));
