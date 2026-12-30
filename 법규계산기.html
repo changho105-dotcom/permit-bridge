@@ -558,6 +558,7 @@
           <div class="rsub" id="fcFloorRate">-</div>
         </div>
       </div>
+      <div id="fcZoneCaveat" style="display:none; font-size:12.5px; line-height:1.6; margin:0 0 10px; color:var(--ink-deep);"></div>
       <div class="result-grid" id="fcExtraGrid" style="grid-template-columns:1fr;">
         <div class="result-card" id="fcFloorsCard" style="display:none;">
           <div class="rlabel">층수 제한</div>
@@ -5488,18 +5489,15 @@ async function lookupParcel(addr) {
       return null;
     }
   }));
-  // 우선순위(도시지역 > 관리지역 > 농림지역 > 자연환경보전지역)는 zoneLayers 배열 순서 그대로 유지
-  let features = null;
-  for (const f of zoneResults) {
-    if (f) { features = f; break; }
-  }
+  // 값이 여러 개일 수 있으므로 4개 레이어 결과를 모두 모음 (어느 것을 쓸지는 decideZone)
+  const features = zoneResults.flatMap(f => f || []);
 
-  if (!features || features.length === 0) {
+  if (features.length === 0) {
     return { addr, ok: false, pnu: item.id, error: '용도지역 정보를 찾지 못했습니다(도시·관리·농림·자연환경보전지역 모두 조회 실패).' };
   }
 
-  const props = features[0].properties;
-  const uname = props.uname, sido = props.sido_name, sigg = props.sigg_name;
+  const props = (features.find(f => GYEONGGI[f.properties.uname]) || features[0]).properties;
+  const sido = props.sido_name, sigg = props.sigg_name;
 
   // 아래 4개는 전부 PNU(item.id) 하나만 있으면 되는 완전히 독립적인 조회라, 순서대로 기다리지 않고
   // Promise.all로 동시에 쏴서 전체 대기시간을 "제일 느린 것 하나" 수준으로 줄임(2026-07-22, Kevin이
@@ -5533,7 +5531,26 @@ async function lookupParcel(addr) {
   const { area, jimok } = parcelAreaResult;
   const floorInfoPromise = lookupFloorInfo(item.id, addr);
 
-  return { addr, ok: true, pnu: item.id, uname, sido, sigg, area, jimok, overlayRisks, x: item.point.x, y: item.point.y, boundary, landPrice, floorInfoPromise };
+  const zd = decideZone(features.map(f => f.properties.uname), (overlayRisks && overlayRisks.landZones) || []);
+  const uname = zd.zone || ('확인 필요' + (zd.candidates.length ? ' (' + zd.candidates.join(' · ') + ')' : ''));
+
+  return { addr, ok: true, pnu: item.id, uname, zoneHold: !zd.zone, zoneVerified: zd.verified, inJigu: !!(overlayRisks && overlayRisks.inJigu), sido, sigg, area, jimok, overlayRisks, x: item.point.x, y: item.point.y, boundary, landPrice, floorInfoPromise };
+}
+
+// 용도지역 결정 (2026-12-30) — 지도 서버는 한 지점에 값을 여러 개 주기도 하고 첫 값이 빈 값·「도시지역기타」일 때가 있어,
+// 첫 값만 읽으면 화면 기본값(제1종전용주거)으로 계산됐음. 알려진 용도지역만 모아 토지이용계획 자료와 대조하고,
+// 하나로 정해지지 않으면 zone=null (계산하지 않음).
+function decideZone(mapNames, landNames) {
+  const known = n => Object.prototype.hasOwnProperty.call(GYEONGGI, n);
+  const fromMap = [...new Set(mapNames.filter(known))];
+  const fromLand = [...new Set(landNames.filter(known))];
+  if (fromLand.length > 1) return { zone: null, candidates: fromLand, verified: false };
+  if (fromLand.length === 1) {
+    if (fromMap.length && !fromMap.includes(fromLand[0])) return { zone: null, candidates: [...new Set(fromMap.concat(fromLand))], verified: false };
+    return { zone: fromLand[0], candidates: fromLand, verified: true };
+  }
+  if (fromMap.length === 1) return { zone: fromMap[0], candidates: fromMap, verified: false };
+  return { zone: null, candidates: fromMap, verified: false };
 }
 
 // 기존 건축물 층별개요(현황) — 건축HUB(data.go.kr) getBrFlrOulnInfo API, 별도 인증키 신청함(DATA_GO_KR_KEY).
@@ -5775,7 +5792,10 @@ async function lookupOverlayRisks(pnu, addr){
         }
       }
     });
-    return { risks: found, checked: true, narrowestRoad };
+    const ownItems = list.filter(item => item.cnflcAtNm !== '접함'); // 「접함」은 맞닿은 옆 땅 값
+    const landZones = ownItems.map(item => (item.prposAreaDstrcCodeNm || '').replace(/\(.*\)$/, '').trim());
+    const inJigu = ownItems.some(item => (item.prposAreaDstrcCodeNm || '').includes('지구단위계획구역'));
+    return { risks: found, checked: true, narrowestRoad, landZones, inJigu };
   } catch (e) {
     showDebug('④ 지역지구 전체 조회 실패: ' + addr, e.message);
     return { risks: [], checked: false, narrowestRoad: null };
@@ -6240,6 +6260,8 @@ addrSearchBtn.addEventListener('click', async () => {
   lastDetectedSido = null;
   multiZoneWeighted = null;
   lastOverlayRisks = null;
+  lastZoneInfo = null;
+  if (zoneSel.value === '') populateZones(); // 이전 조회의 「확인 필요」 항목 제거
   lastLandCategoryInfo = null;
   railLookupToken++; lastRailInfo = null; // 이전 검색의 철도 인접 결과 폐기(늦게 오는 이전 응답도 무시)
   updateConsultButtonLabel();
@@ -6278,6 +6300,13 @@ addrSearchBtn.addEventListener('click', async () => {
     const zoneConsistent = unames.length === 1;
 
     const first = okResults[0];
+
+    const zoneHold = okResults.some(r => r.zoneHold); // 한 필지라도 용도지역이 정해지지 않으면 계산하지 않음
+    lastZoneInfo = {
+      unverified: okResults.some(r => !r.zoneHold && !r.zoneVerified),
+      inJigu: okResults.some(r => r.inJigu),
+      holdText: okResults.filter(r => r.zoneHold).map(r => r.addr + ' — 용도지역 ' + r.uname).join('<br>')
+    };
 
     // 지목이 "대"(垈)가 아닌 필지가 하나라도 있으면 건축 전 지목변경(토목 인허가)이 필요할 수 있음 —
     // 건축사만이 아니라 토목기술사 상담도 함께 안내해야 함(Kevin 피드백, 2026-07-11)
@@ -6375,7 +6404,7 @@ addrSearchBtn.addEventListener('click', async () => {
       ).join(' + ');
       html += '<div class="note-box">필지들의 용도지역이 서로 달라, <b>국토계획법 제84조</b>에 따라 각 필지 면적 비율로 건폐율·용적률을 가중평균해서 계산합니다.<br>' +
         breakdownHtml + '<br>가중평균 건폐율 <b>' + multiZoneWeighted.coverage.toFixed(1) + '%</b> · 용적률 <b>' + multiZoneWeighted.floor.toFixed(1) + '%</b> — 실제 적용은 반드시 관할 구청과 사전 협의하세요.</div>';
-    } else if (!zoneConsistent) {
+    } else if (!zoneConsistent && !zoneHold) {
       html += '<div class="note-box warn">선택하신 필지들의 용도지역이 서로 다르지만, 일부 필지의 조례 원문이 아직 확정되지 않아 가중평균 계산을 할 수 없습니다. 아래 계산은 <b>' + first.uname + '</b> 기준으로만 참고용으로 반영되며, 정확한 수치는 관할 구청에 문의하세요.</div>';
     }
     if (failResults.length > 0) {
@@ -6424,8 +6453,15 @@ addrSearchBtn.addEventListener('click', async () => {
     lastDetectedSido = first.sido;
     regionSel.value = (first.sido === '서울특별시') ? 'seoul' : 'gyeonggi';
     populateZones();
-    const optionExists = Array.from(zoneSel.options).some(o => o.value === first.uname);
-    if (optionExists) zoneSel.value = first.uname;
+    const optionExists = !zoneHold && Array.from(zoneSel.options).some(o => o.value === first.uname);
+    if (optionExists) {
+      zoneSel.value = first.uname;
+    } else {
+      // 기본값(첫 항목)이 그대로 계산에 쓰이지 않도록 「확인 필요」를 선택
+      zoneSel.add(new Option('확인 필요', ''), 0);
+      zoneSel.value = '';
+      if (!zoneHold) lastZoneInfo.holdText = first.addr + ' — 용도지역 ' + first.uname;
+    }
     updateAllowedUseTypes();
     // 지번(주소)으로 용도지역이 확정됐으므로, 실수로 다른 용도지역을 골라 잘못된 계산을 하지 않도록 잠금
     regionSel.disabled = true;
@@ -6472,6 +6508,7 @@ let lastDetectedSigg = null; // 주소 자동조회로 확인된 시·군·구�
 let lastDetectedSido = null; // 주소 자동조회로 확인된 시·도명 → 구/군 이름 충돌 방지용 (예: "중구"는 여러 도시에 있음)
 let multiZoneWeighted = null; // 필지들이 서로 다른 용도지역에 걸쳐있을 때 면적 가중평균한 {coverage, floor, breakdown} — 국토계획법 제84조
 let lastOverlayRisks = null; // 주소 조회로 감지된 개발제한구역 등 "다른 법령 지역·지구" {risks:[{label,raw}], checked} — 확인 안 됐거나 없으면 null
+let lastZoneInfo = null; // 주소 조회의 용도지역 상태 {unverified, inJigu, holdText}
 let lastNarrowestRoad = null; // 건축선 후퇴(건축법 제46조) 판단용 — 이 필지가 접한 도로 중 가장 좁은 폭 {width, raw} — 없으면 null
 let lastSunlightRule = null; // 일조권 사선 계산(건축법 시행령 제86조)용 — 현재 조회된 조례의 {heightThresholdM, distUnderM} — 미확정이면 null
 
@@ -6536,7 +6573,10 @@ function buildCadHandoff() {
   const first = L.okResults[0];
   const multi = L.okResults.length > 1;
   let coverage = null, floor = null;
-  if (multi && !L.zoneConsistent && multiZoneWeighted) {
+  const zoneHold = L.okResults.some(r => r.zoneHold);
+  if (zoneHold) {
+    // 용도지역이 정해지지 않았으면 비율을 넘기지 않음
+  } else if (multi && !L.zoneConsistent && multiZoneWeighted) {
     coverage = multiZoneWeighted.coverage; floor = multiZoneWeighted.floor;
   } else {
     const rate = lookupZoneRates(first.sido, first.sigg, first.uname);
@@ -6548,13 +6588,13 @@ function buildCadHandoff() {
     createdAt: new Date().toISOString(),
     addr: first.addr, addrs: L.addrs,
     pnu: first.pnu, sido: first.sido, sigg: first.sigg,
-    uname: L.zoneConsistent ? first.uname : null,
+    uname: (L.zoneConsistent && !zoneHold) ? first.uname : null,
     jimok: first.jimok || null,
     area: L.missingAreaCount > 0 ? null : L.totalArea,
     coverage, floor,
     multiParcel: multi,
     boundary: multi ? null : (first.boundary || null),
-    parcels: L.okResults.map(r => ({ addr: r.addr, pnu: r.pnu, uname: r.uname, jimok: r.jimok || null, area: r.area, boundary: r.boundary || null })),
+    parcels: L.okResults.map(r => ({ addr: r.addr, pnu: r.pnu, uname: r.zoneHold ? null : r.uname, jimok: r.jimok || null, area: r.area, boundary: r.boundary || null })),
     narrowestRoad: multi ? null : (lastNarrowestRoad || null),
     roadFrontageWidth: (rfw > 0) ? rfw : null,
     sunlightRule: lastSunlightRule || null,
@@ -7264,6 +7304,19 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     trustBadgeEl.style.background = 'var(--warn-bg)';
     trustBadgeEl.style.color = 'var(--warn)';
     trustBadgeEl.innerHTML = juklakRisk ? '추가 동의 필요 · 건폐율·용적률은 국가기준 참고치' : '추가 기관 동의 필요 지역 감지됨';
+  } else if (zoneName === '') {
+    buildAreaEl.textContent = '—';
+    buildRateEl.textContent = '용도지역 확인 필요';
+    floorAreaEl.textContent = '—';
+    floorRateEl.textContent = '용도지역 확인 필요';
+    noteEl.className = 'note-box warn';
+    noteEl.innerHTML = '<b>용도지역을 하나로 정할 수 없어 계산하지 않았습니다.</b><br>' +
+      (lastZoneInfo && lastZoneInfo.holdText ? lastZoneInfo.holdText + '<br>' : '') +
+      '두 개 이상의 용도지역에 걸친 땅이거나 자료가 서로 다를 수 있습니다. 관할 구청 도시계획과에 확인하세요.';
+    lastMaxFloorArea = null;
+    trustBadgeEl.style.background = 'var(--warn-bg)';
+    trustBadgeEl.style.color = 'var(--warn)';
+    trustBadgeEl.innerHTML = '용도지역 확인 필요 — 결과 제공 안 함';
   } else if(multiZoneWeighted){
     const buildArea = site * multiZoneWeighted.coverage / 100;
     const floorArea = site * multiZoneWeighted.floor / 100;
@@ -7337,7 +7390,7 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     noteEl.innerHTML += '<div style="margin-top:8px; font-size:12.5px; opacity:0.85;">' + OVERLAY_COVERAGE_NOTE + '</div>';
     if (advisoryRisks.length > 0) {
       const advisoryHtml = advisoryRisks.map(r => renderRiskItem(r)).join('');
-      noteEl.innerHTML += '<div class="note-box" style="margin-top:8px;"><b>참고사항</b> — 이 부지는 아래 지역·지구에도 해당됩니다. 특정 용도로 짓거나 매매하실 때만 관련되는 사항이라 위 건폐율/용적률 계산은 그대로 유효하지만, 해당 용도라면 미리 확인하세요 ' +
+      noteEl.innerHTML += '<div class="note-box" style="margin-top:8px;"><b>참고사항</b> — 이 부지는 아래 지역·지구에도 해당됩니다. 특정 용도로 짓거나 매매하실 때만 관련되는 사항이라 ' + (currentBuildArea !== null ? '위 건폐율/용적률 계산은 그대로 유효하지만, ' : '') + '해당 용도라면 미리 확인하세요 ' +
         '<a href="#" class="riskInfoLink" data-title="참고사항이란?" data-body="' + escapeHtmlAttr('위 건폐율·용적률 계산과는 별개로, 이 부지에 추가로 지정된 지역·지구입니다. 대부분 특정 용도(공장·가축시설 등)로 짓거나, 매매할 때만 관련되는 절차라서 일반적인 건축 계산 자체를 막지는 않습니다. 다만 실제로 그 용도로 짓거나 거래하실 계획이라면 아래 각 항목의 소관기관에 미리 확인하는 것이 안전합니다.') + '" style="font-size:12.5px; text-decoration:underline;">자세히</a>' +
         ':<div style="margin-top:6px;">' + advisoryHtml + '</div></div>';
     }
@@ -7360,6 +7413,17 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
   const buildingOrdinanceKey = (region === 'seoul') ? '서울특별시'
     : (lastDetectedSigg && CITY_BUILDING_ORDINANCE[lastDetectedSigg]) ? lastDetectedSigg
     : null;
+  // 숫자 바로 밑의 한 줄 안내 — 지구단위계획구역 / 토지이용계획 미대조
+  const hasNumbers = currentBuildArea !== null;
+  const jigu = hasNumbers && !!(lastZoneInfo && lastZoneInfo.inJigu);
+  buildAreaEl.previousElementSibling.textContent = (jigu ? '조례상 ' : '') + '최대 건축면적 (건폐율 기준)';
+  floorAreaEl.previousElementSibling.textContent = (jigu ? '조례상 ' : '') + '최대 연면적 (용적률 기준)';
+  const caveats = [];
+  if (jigu) caveats.push('※ 지구단위계획구역이라 실제 한도는 지구단위계획에 따라 달라집니다. 구청 도시계획과에 확인하세요.');
+  if (hasNumbers && lastZoneInfo && lastZoneInfo.unverified) caveats.push('※ 토지이용계획 자료와 대조하지 못했습니다. 토지이용계획확인원에서 용도지역을 확인하세요.');
+  const caveatEl = document.getElementById('fcZoneCaveat');
+  caveatEl.innerHTML = caveats.join('<br>');
+  caveatEl.style.display = caveats.length ? 'block' : 'none';
   renderExtraResults(currentBuildArea, currentFloorArea, site, buildingOrdinanceKey, !!juklakRisk);
   renderPermitGuide();
   resultsBox.style.display = 'block';
@@ -7368,13 +7432,13 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
   const printAddrs = Array.from(document.querySelectorAll('.addrInputRow')).map(el => el.value.trim()).filter(v => v).join(', ');
   document.getElementById('printMeta').innerHTML =
     (printAddrs ? '주소: ' + printAddrs + '<br>' : '') +
-    '지역: ' + regionSel.selectedOptions[0].textContent + ' · 용도지역: ' + zoneName + '<br>' +
+    '지역: ' + regionSel.selectedOptions[0].textContent + ' · 용도지역: ' + (zoneName || '확인 필요') + '<br>' +
     '대지면적: ' + site.toLocaleString(undefined,{maximumFractionDigits:2}) + ' ㎡ · 조회일: ' + new Date().toISOString().slice(0,10);
 
-  if (typeof gtag === 'function') { gtag('event', 'search_complete', { zone: zoneName }); }
+  if (typeof gtag === 'function') { gtag('event', 'search_complete', { zone: zoneName || '확인 필요' }); }
   logToSheet({
     addr: Array.from(document.querySelectorAll('.addrInputRow')).map(el => el.value.trim()).filter(v => v).join(', '),
-    zone: zoneName,
+    zone: zoneName || '확인 필요',
     area: site,
     buildArea: currentBuildArea,
     floorArea: currentFloorArea,
@@ -7550,7 +7614,7 @@ document.getElementById('consultBtn').addEventListener('click', () => {
   const name = document.getElementById('consultName').value.trim();
   const phone = document.getElementById('consultPhone').value.trim();
   const region = document.getElementById('region').selectedOptions[0].textContent;
-  const zone = document.getElementById('zone').value;
+  const zone = document.getElementById('zone').selectedOptions[0].textContent;
   const site = document.getElementById('siteArea').value;
   const buildArea = document.getElementById('fcBuildArea').textContent;
   const floorArea = document.getElementById('fcFloorArea').textContent;
