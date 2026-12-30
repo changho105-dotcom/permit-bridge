@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta charset="UTF-8">
+<script>
+  // 공유 링크의 주소(#j=...)는 통계 도구가 읽기 전에 떼어 둔다. 링크는 누구나 만들 수 있으므로 태그 문자는 지운다.
+  (function(){
+    var m = location.hash.match(/^#j=(.+)$/);
+    if (!m) return;
+    try {
+      window.__sharedAddrs = decodeURIComponent(m[1]).split('|')
+        .map(function(a){ return a.replace(/[<>"'&`\\]/g, '').trim().slice(0, 100); })
+        .filter(Boolean).slice(0, 10);
+    } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+  })();
+</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LETB8ME2ZK"></script>
 <script>
@@ -9,7 +23,6 @@
   gtag('js', new Date());
   gtag('config', 'G-LETB8ME2ZK');
 </script>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>인허가 브릿지 — 건축 법규 계산기 (건폐율·용적률·규제 확인)</title>
 <meta name="description" content="주소만 입력하면 용도지역·대지면적·건폐율·용적률·층수 제한과 개발 규제(농업진흥구역·개발제한구역 등)를 바로 확인하는 무료 건축 법규 계산기. AI 추정이 아니라 법령·조례 원문 근거.">
@@ -552,6 +565,8 @@
           <div class="rsub" id="fcFloorsSub">-</div>
         </div>
       </div>
+      <button type="button" id="shareBtn" class="no-print" style="width:100%; margin-top:4px; padding:12px; border:1.5px solid var(--ink); border-radius:8px; background:var(--ink-deep); color:#fff; font-size:14px; font-weight:600; cursor:pointer;">이 결과 공유하기 (카톡·문자)</button>
+      <div class="no-print" style="font-size:11.5px; color:var(--ink-deep); opacity:0.7; margin:5px 0 12px; text-align:center;">받은 사람이 링크를 누르면 같은 주소의 결과가 바로 보입니다. 주소가 링크에 담깁니다.</div>
       <div class="note-box" id="fcSetbackNote" style="display:none;"></div>
       <div class="note-box" id="fcSunlightNote" style="display:none;"></div>
       <div class="note-box" id="sunlightCalcBox" style="display:none;">
@@ -625,7 +640,7 @@
         <div class="pg-foot">법령 원문 확인일 2026-12-07 (국가법령정보센터). 시행일 이후 개정될 수 있으며, 이 점검은 공개된 법령·조례 기준을 단순 적용한 참고용 모의 점검이며 법적 효력이 없습니다. 최종 판단은 관할 행정청과 등록 건축사 사무소를 통해 확인하시기 바랍니다.
           <b>이 점검이 판정하지 않는 것</b>: 지하안전 소규모 평가 대상 사업(시행령 별표 1), 시설물 안전법상 1·2종 시설물 해당 여부, 지자체 조례(굴토 심의 등), 건축물 해체 신고 사유 중 대통령령이 정하는 건축물.</div>
       </div>
-      <button type="button" id="pdfSaveBtn" class="no-print" style="width:100%; margin-top:12px; padding:11px; border:1.5px solid var(--ink); border-radius:8px; background:transparent; color:var(--ink-deep); font-size:13.5px; cursor:pointer;">이 결과 PDF로 저장</button>
+      <button type="button" id="pdfSaveBtn" class="no-print"style="width:100%; margin-top:12px; padding:11px; border:1.5px solid var(--ink); border-radius:8px; background:transparent; color:var(--ink-deep); font-size:13.5px; cursor:pointer;">이 결과 PDF로 저장</button>
       <div class="no-print" id="consultBox" style="margin-top:16px; padding:16px; border:1.5px dashed var(--ink); border-radius:8px;">
         <div id="consultLabel" style="font-size:13.5px; color:var(--ink-deep); margin-bottom:10px; text-align:center;">이 결과로 건축사·설계 상담을 받아보고 싶으신가요?</div>
         <div style="display:flex; gap:8px; margin-bottom:10px;">
@@ -7496,6 +7511,37 @@ document.getElementById('tbDate').textContent = new Date().toISOString().slice(0
 document.getElementById('pdfSaveBtn').addEventListener('click', () => {
   if (typeof gtag === 'function') { gtag('event', 'pdf_save_click'); }
   window.print();
+});
+
+// 결과 공유 — 숫자는 보내지 않고 주소를 담은 링크만 보냄(받는 쪽에서 규제 경고까지 함께 다시 보이도록).
+// '#' 뒤는 서버로 전송되지 않고, 맨 위 스크립트가 통계 수집 전에 지움
+const SHARE_BASE = 'https://changho105-dotcom.github.io/permit-bridge/%EB%B2%95%EA%B7%9C%EA%B3%84%EC%82%B0%EA%B8%B0.html?utm_source=share&utm_medium=result';
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  const addrs = Array.from(document.querySelectorAll('.addrInputRow')).map(el => el.value.trim()).filter(v => v);
+  const url = SHARE_BASE + (addrs.length ? '#j=' + addrs.map(encodeURIComponent).join('|') : '');
+  const text = '[인허가 브릿지] ' + (addrs.length
+    ? addrs.join(', ') + '\n건폐율·용적률·규제 확인 결과입니다. 링크를 누르면 바로 보입니다. (참고용)'
+    : '지번을 넣으면 건폐율·용적률·규제를 바로 볼 수 있습니다. (참고용)');
+  if (typeof gtag === 'function') { gtag('event', 'share_click'); }
+  if (navigator.share) {
+    try { await navigator.share({ title: '인허가 브릿지', text: text, url: url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(text + '\n' + url);
+    alert('복사했습니다. 카톡이나 문자에 붙여넣어 보내세요.');
+  } catch (e) {
+    prompt('아래 내용을 복사해서 보내세요.', text + ' ' + url);
+  }
+});
+
+// 공유 링크로 들어온 경우: 주소를 채우고 바로 조회
+window.addEventListener('load', () => {
+  const list = window.__sharedAddrs;
+  if (!list || !list.length) return;
+  for (let i = 1; i < list.length; i++) addRowBtn.click();
+  document.querySelectorAll('.addrInputRow').forEach((el, i) => { el.value = list[i] || ''; });
+  addrSearchBtn.click();
 });
 
 // 건축사 상담 신청 (MVP: 별도 서버/DB 없이 sms 링크로 접수 문자 발송 — 추후 실제 파트너 매칭 폼/DB로 교체 예정)
