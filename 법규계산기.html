@@ -2109,7 +2109,7 @@ const INCHEON_CITYWIDE = {
   "농림지역": {coverage:20, floor:80},
   "자연환경보전지역": {coverage:20, floor:80},
 };
-["중구","동구","미추홀구","연수구","남동구","부평구","계양구","서구","강화군","옹진군"].forEach(function(gu){
+["중구","동구","미추홀구","연수구","남동구","부평구","계양구","서구","강화군","옹진군","검단구","서해구","영종구","제물포구"].forEach(function(gu){ // 2026.7 인천 행정체제 개편 새 구 포함
   CITY_SPECIFIC["인천광역시 " + gu] = INCHEON_CITYWIDE;
 });
 
@@ -5534,7 +5534,7 @@ async function lookupParcel(addr) {
   const zd = decideZone(features.map(f => f.properties.uname), (overlayRisks && overlayRisks.landZones) || []);
   const uname = zd.zone || ('확인 필요' + (zd.candidates.length ? ' (' + zd.candidates.join(' · ') + ')' : ''));
 
-  return { addr, ok: true, pnu: item.id, uname, zoneHold: !zd.zone, zoneVerified: zd.verified, inJigu: !!(overlayRisks && overlayRisks.inJigu), sido, sigg, area, jimok, overlayRisks, x: item.point.x, y: item.point.y, boundary, landPrice, floorInfoPromise };
+  return { addr, ok: true, pnu: item.id, uname, zoneCandidates: zd.candidates, zoneHold: !zd.zone, zoneVerified: zd.verified, inJigu: !!(overlayRisks && overlayRisks.inJigu), sido, sigg, area, jimok, overlayRisks, x: item.point.x, y: item.point.y, boundary, landPrice, floorInfoPromise };
 }
 
 // 용도지역 결정 (2026-12-30) — 지도 서버는 한 지점에 값을 여러 개 주기도 하고 첫 값이 빈 값·「도시지역기타」일 때가 있어,
@@ -5782,6 +5782,7 @@ async function lookupOverlayRisks(pnu, addr){
           narrowestRoad = { width: null, raw: name };
         }
       }
+      if (item.cnflcAtNm === '접함') return; // 옆 땅에 지정된 것 — 이 땅의 규제로 치지 않음(아래 neighbors)
       for (const entry of sortedKeywords) {
         if (name.includes(entry.kw)) {
           if (!seen.has(entry.label)) {
@@ -5795,7 +5796,25 @@ async function lookupOverlayRisks(pnu, addr){
     const ownItems = list.filter(item => item.cnflcAtNm !== '접함'); // 「접함」은 맞닿은 옆 땅 값
     const landZones = ownItems.map(item => (item.prposAreaDstrcCodeNm || '').replace(/\(.*\)$/, '').trim());
     const inJigu = ownItems.some(item => (item.prposAreaDstrcCodeNm || '').includes('지구단위계획구역'));
-    return { risks: found, checked: true, narrowestRoad, landZones, inJigu };
+    const neighbors = [];
+    list.filter(item => item.cnflcAtNm === '접함').forEach(item => {
+      const hit = sortedKeywords.find(entry => (item.prposAreaDstrcCodeNm || '').includes(entry.kw));
+      if (hit && !seen.has(hit.label) && !neighbors.includes(hit.label)) neighbors.push(hit.label);
+    });
+    // 「저촉」 = 땅의 일부가 걸림. 도로·공원 같은 시설이면 쓸 수 있는 면적이 줄 수 있어 따로 안내
+    const jeochok = [...new Set(list.filter(item => item.cnflcAtNm === '저촉')
+      .map(item => item.prposAreaDstrcCodeNm || '')
+      .filter(n => /(광로|대로|중로|소로|도로|철도|공원|광장|주차장|녹지|학교|하천|공공청사|유수지)/.test(n) && !/(지역|구역|지구|권역)/.test(n)))];
+    // 「포함」 = 땅 전체가 시설 부지. 국토계획법 제64조상 그 시설이 아닌 건축은 원칙적으로 허가 안 됨
+    const inside = list.filter(item => item.cnflcAtNm === '포함').map(item => item.prposAreaDstrcCodeNm || '')
+      .filter(n => !/(지역|구역|지구|권역)/.test(n.split('(')[0]));
+    // 도로·공원·녹지·광장·하천·유수지 부지는 일반 건축 계산을 하지 않음
+    const hardSite = inside.find(n => /(광로|대로|중로|소로)\d류|(도로|공원|녹지|광장|하천|유수지)(\(|$)/.test(n));
+    if (hardSite) found.unshift({ label: '도시계획시설 부지', raw: hardSite, authority: '관할 시·군·구청 도시계획과 (국토의 계획 및 이용에 관한 법률 제64조: 도시·군계획시설 부지에는 그 시설이 아닌 건축물의 건축을 원칙적으로 허가하지 않습니다. 법령이 정한 예외가 있으니 확인하세요)', blocking: true });
+    // 학교·공공청사·주차장·철도 부지는 숫자는 두되 한 줄로 알림
+    const softSite = [...new Set(inside.filter(n => /(학교|공공청사|주차장|철도)(시설)?(\(|$)/.test(n)))];
+    const inRedev = ownItems.some(item => /정비구역|재정비촉진/.test(item.prposAreaDstrcCodeNm || '')); // 재개발·재건축
+    return { risks: found, checked: true, narrowestRoad, landZones, inJigu, neighbors, jeochok, softSite, inRedev };
   } catch (e) {
     showDebug('④ 지역지구 전체 조회 실패: ' + addr, e.message);
     return { risks: [], checked: false, narrowestRoad: null };
@@ -6305,7 +6324,8 @@ addrSearchBtn.addEventListener('click', async () => {
     lastZoneInfo = {
       unverified: okResults.some(r => !r.zoneHold && !r.zoneVerified),
       inJigu: okResults.some(r => r.inJigu),
-      holdText: okResults.filter(r => r.zoneHold).map(r => r.addr + ' — 용도지역 ' + r.uname).join('<br>')
+      inRedev: okResults.some(r => r.overlayRisks && r.overlayRisks.inRedev),
+      holdText: okResults.filter(r => r.zoneHold).map(r => r.addr + ' — 용도지역 ' + r.uname + zoneCandidateRatesHtml(r)).join('<br>')
     };
 
     // 지목이 "대"(垈)가 아닌 필지가 하나라도 있으면 건축 전 지목변경(토목 인허가)이 필요할 수 있음 —
@@ -6325,6 +6345,9 @@ addrSearchBtn.addEventListener('click', async () => {
       });
     });
     lastOverlayRisks = { risks: combinedRisks, checked: allChecked };
+    lastZoneInfo.neighbors = [...new Set(okResults.flatMap(r => (r.overlayRisks && r.overlayRisks.neighbors) || []))].filter(l => !riskSeen.has(l));
+    lastZoneInfo.jeochok = [...new Set(okResults.flatMap(r => (r.overlayRisks && r.overlayRisks.jeochok) || []))];
+    lastZoneInfo.softSite = [...new Set(okResults.flatMap(r => (r.overlayRisks && r.overlayRisks.softSite) || []))];
     if (combinedRisks.length > 0 && typeof gtag === 'function') {
       gtag('event', 'overlay_risk_detected', { risk_count: combinedRisks.length, risk_labels: combinedRisks.map(r => r.label).join(',') });
     }
@@ -6362,6 +6385,9 @@ addrSearchBtn.addEventListener('click', async () => {
         };
       }
     }
+
+    // 용도지역이 다른데 합산을 낼 수 없으면(조례 수치·면적 미확인) 첫 필지 비율로 전체를 계산하지 않음
+    const multiHold = !zoneConsistent && !multiZoneWeighted && !zoneHold;
 
     // 결과 카드 렌더링
     let rowsHtml = okResults.map(r =>
@@ -6402,10 +6428,10 @@ addrSearchBtn.addEventListener('click', async () => {
       const breakdownHtml = multiZoneWeighted.breakdown.map(b =>
         b.uname + ' ' + b.area.toFixed(2) + '㎡(건폐율' + b.coverage + '%·용적률' + b.floor + '%)'
       ).join(' + ');
-      html += '<div class="note-box">필지들의 용도지역이 서로 달라, <b>국토계획법 제84조</b>에 따라 각 필지 면적 비율로 건폐율·용적률을 가중평균해서 계산합니다.<br>' +
-        breakdownHtml + '<br>가중평균 건폐율 <b>' + multiZoneWeighted.coverage.toFixed(1) + '%</b> · 용적률 <b>' + multiZoneWeighted.floor.toFixed(1) + '%</b> — 실제 적용은 반드시 관할 구청과 사전 협의하세요.</div>';
+      html += '<div class="note-box">필지들의 용도지역이 서로 달라, 각 필지 면적 비율로 합산해 계산합니다.<br>' +
+        breakdownHtml + '<br>평균 건폐율 <b>' + multiZoneWeighted.coverage.toFixed(1) + '%</b> · 용적률 <b>' + multiZoneWeighted.floor.toFixed(1) + '%</b><br>' + LAW84_NOTE + '</div>';
     } else if (!zoneConsistent && !zoneHold) {
-      html += '<div class="note-box warn">선택하신 필지들의 용도지역이 서로 다르지만, 일부 필지의 조례 원문이 아직 확정되지 않아 가중평균 계산을 할 수 없습니다. 아래 계산은 <b>' + first.uname + '</b> 기준으로만 참고용으로 반영되며, 정확한 수치는 관할 구청에 문의하세요.</div>';
+      html += '<div class="note-box warn">선택하신 필지들의 용도지역이 서로 다른데, 일부 필지의 조례 수치나 면적을 확인할 수 없어 합산 계산을 하지 않았습니다. 관할 구청에 확인하세요.</div>';
     }
     if (failResults.length > 0) {
       html += '<div class="note-box warn">조회 실패: ' + failResults.map(r => r.addr + ' — ' + r.error).join(', ') + '</div>';
@@ -6449,18 +6475,23 @@ addrSearchBtn.addEventListener('click', async () => {
     // 지역/용도지역/대지면적 자동 반영
     // 서울이 아니면 전부 GYEONGGI 참고표(21개 용도지역 전체 포함)로 zoneSel을 채움 — 예전엔 경기/인천만
     // 처리하고 그 외 지역(부산·제주 등 223개 시·군·구)은 이 블록을 건너뛰어 zoneSel이 갱신 안 되던 버그가 있었음
-    lastDetectedSigg = first.sigg;
+    lastDetectedSigg = ordinanceSigg(first.sigg);
     lastDetectedSido = first.sido;
     regionSel.value = (first.sido === '서울특별시') ? 'seoul' : 'gyeonggi';
     populateZones();
-    const optionExists = !zoneHold && Array.from(zoneSel.options).some(o => o.value === first.uname);
+    const optionExists = !zoneHold && !multiHold && Array.from(zoneSel.options).some(o => o.value === first.uname);
     if (optionExists) {
       zoneSel.value = first.uname;
     } else {
       // 기본값(첫 항목)이 그대로 계산에 쓰이지 않도록 「확인 필요」를 선택
       zoneSel.add(new Option('확인 필요', ''), 0);
       zoneSel.value = '';
-      if (!zoneHold) lastZoneInfo.holdText = first.addr + ' — 용도지역 ' + first.uname;
+      if (multiHold) {
+        lastZoneInfo.holdTitle = '필지를 합산할 수 없어 계산하지 않았습니다.';
+        lastZoneInfo.holdText = okResults.map(r => r.addr + ' — 용도지역 ' + r.uname).join('<br>');
+      } else if (!zoneHold) {
+        lastZoneInfo.holdText = first.addr + ' — 용도지역 ' + first.uname;
+      }
     }
     updateAllowedUseTypes();
     // 지번(주소)으로 용도지역이 확정됐으므로, 실수로 다른 용도지역을 골라 잘못된 계산을 하지 않도록 잠금
@@ -6508,6 +6539,7 @@ let lastDetectedSigg = null; // 주소 자동조회로 확인된 시·군·구�
 let lastDetectedSido = null; // 주소 자동조회로 확인된 시·도명 → 구/군 이름 충돌 방지용 (예: "중구"는 여러 도시에 있음)
 let multiZoneWeighted = null; // 필지들이 서로 다른 용도지역에 걸쳐있을 때 면적 가중평균한 {coverage, floor, breakdown} — 국토계획법 제84조
 let lastOverlayRisks = null; // 주소 조회로 감지된 개발제한구역 등 "다른 법령 지역·지구" {risks:[{label,raw}], checked} — 확인 안 됐거나 없으면 null
+const LAW84_NOTE = '<span style="font-size:12.5px;">국토계획법 제84조의 가중평균은 가장 작은 부분이 330㎡(도로변 띠 모양 상업지역은 660㎡) 이하일 때 적용됩니다. 이보다 크면 각 부분에 해당 용도지역 기준이 따로 적용되고, 녹지지역이 섞인 경우도 따로 적용될 수 있습니다. 관할 구청·건축사와 협의하세요.</span>';
 let lastZoneInfo = null; // 주소 조회의 용도지역 상태 {unverified, inJigu, holdText}
 let lastNarrowestRoad = null; // 건축선 후퇴(건축법 제46조) 판단용 — 이 필지가 접한 도로 중 가장 좁은 폭 {width, raw} — 없으면 null
 let lastSunlightRule = null; // 일조권 사선 계산(건축법 시행령 제86조)용 — 현재 조회된 조례의 {heightThresholdM, distUnderM} — 미확정이면 null
@@ -6551,7 +6583,13 @@ function updateConsultButtonLabel() {
 }
 
 // 시도/시군구/용도지역명으로 건폐율·용적률 조회 (서울은 SEOUL 상수, 그 외는 CITY_SPECIFIC 조합키→단독키 순으로 폴백)
+// 「성남시 분당구」처럼 시 안의 구는 별도 도시계획 조례가 없으므로 시 조례로 조회
+function ordinanceSigg(sigg){
+  const m = /^(\S+시)\s+\S+구$/.exec(sigg || '');
+  return m ? m[1] : sigg;
+}
 function lookupZoneRates(sido, sigg, uname){
+  sigg = ordinanceSigg(sigg);
   if(sido === '서울특별시'){
     return SEOUL[uname] ? { coverage: SEOUL[uname].coverage, floor: SEOUL[uname].floor } : null;
   }
@@ -6560,6 +6598,17 @@ function lookupZoneRates(sido, sigg, uname){
                   : CITY_SPECIFIC[sigg] ? CITY_SPECIFIC[sigg]
                   : null;
   return (cityData && cityData[uname]) ? { coverage: cityData[uname].coverage, floor: cityData[uname].floor } : null;
+}
+
+// 용도지역이 하나로 정해지지 않은 필지 — 후보 지역별 조례 수치를 나란히 보여줌(면적 계산은 하지 않음)
+function zoneCandidateRatesHtml(r){
+  const list = r.zoneCandidates || [];
+  if (list.length < 2) return '';
+  return '<br><span style="font-size:12.5px;">참고 — 지역별 조례 수치: ' + list.map(z => {
+    const x = lookupZoneRates(r.sido, r.sigg, z);
+    const temp = (r.sido === '서울특별시' && SEOUL[z] && SEOUL[z].tempNote) ? ' (' + SEOUL[z].tempNote + ')' : '';
+    return '<br>· ' + z + ': ' + (x ? '건폐율 ' + x.coverage + '% · 용적률 ' + x.floor + '%' + temp : '수치 미확인');
+  }).join('') + '</span>';
 }
 
 // ---------- 말로 캐드(/cad/)로 대지 정보 넘기기 ----------
@@ -6574,8 +6623,8 @@ function buildCadHandoff() {
   const multi = L.okResults.length > 1;
   let coverage = null, floor = null;
   const zoneHold = L.okResults.some(r => r.zoneHold);
-  if (zoneHold) {
-    // 용도지역이 정해지지 않았으면 비율을 넘기지 않음
+  if (zoneHold || (multi && !L.zoneConsistent && !multiZoneWeighted)) {
+    // 용도지역이 정해지지 않았거나 합산할 수 없으면 비율을 넘기지 않음
   } else if (multi && !L.zoneConsistent && multiZoneWeighted) {
     coverage = multiZoneWeighted.coverage; floor = multiZoneWeighted.floor;
   } else {
@@ -7263,7 +7312,8 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     // (2026-07-11, 구리시 교문동 416-11) 반영. 이 상한은 확정된 법령 수치이므로(단, 지자체 조례가 있으면
     // 그게 우선) fcBuildArea/fcFloorArea에도 "국가기준 참고치"로 명확히 라벨링해 실제로 채워 넣는다 —
     // 빈칸("—")으로만 두면 사용자가 "아예 계산이 안 됐다"고 오인해 유용한 정보를 놓친다는 피드백 반영.
-    juklakRisk = blockingRisks.find(r => r.label === '집단취락지구');
+    // 도로·공원 등 시설 부지면 집단취락지구 참고치도 내지 않음
+    juklakRisk = blockingRisks.some(r => r.label === '도시계획시설 부지') ? undefined : blockingRisks.find(r => r.label === '집단취락지구');
     if (juklakRisk) {
       const baseBuildArea = site * 0.6;
       const baseFloorArea = Math.min(site * 3.0, 300);
@@ -7310,9 +7360,9 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     floorAreaEl.textContent = '—';
     floorRateEl.textContent = '용도지역 확인 필요';
     noteEl.className = 'note-box warn';
-    noteEl.innerHTML = '<b>용도지역을 하나로 정할 수 없어 계산하지 않았습니다.</b><br>' +
+    noteEl.innerHTML = '<b>' + ((lastZoneInfo && lastZoneInfo.holdTitle) || '용도지역을 하나로 정할 수 없어 계산하지 않았습니다.') + '</b><br>' +
       (lastZoneInfo && lastZoneInfo.holdText ? lastZoneInfo.holdText + '<br>' : '') +
-      '두 개 이상의 용도지역에 걸친 땅이거나 자료가 서로 다를 수 있습니다. 관할 구청 도시계획과에 확인하세요.';
+      ((lastZoneInfo && lastZoneInfo.holdTitle) ? '관할 구청 도시계획과에 확인하세요.' : '두 개 이상의 용도지역에 걸친 땅이거나 자료가 서로 다를 수 있습니다. 관할 구청 도시계획과에 확인하세요.');
     lastMaxFloorArea = null;
     trustBadgeEl.style.background = 'var(--warn-bg)';
     trustBadgeEl.style.color = 'var(--warn)';
@@ -7329,7 +7379,7 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
       b.uname + ' ' + b.area.toFixed(2) + '㎡(건폐율' + b.coverage + '%·용적률' + b.floor + '%)'
     ).join(' + ');
     noteEl.className = 'note-box';
-    noteEl.innerHTML = '이 대지는 서로 다른 용도지역에 걸쳐 있어 <b>국토계획법 제84조</b>에 따라 각 필지 면적 비율로 건폐율·용적률을 가중평균한 값입니다.<br>' + breakdownHtml + '<br>정확한 적용은 반드시 관할 구청 및 건축사와 사전 협의하세요.';
+    noteEl.innerHTML = '이 대지는 서로 다른 용도지역에 걸쳐 있어 각 필지 면적 비율로 합산한 값입니다.<br>' + breakdownHtml + '<br>' + LAW84_NOTE;
     trustBadgeEl.style.background = 'var(--success-bg)';
     trustBadgeEl.style.color = 'var(--success)';
     trustBadgeEl.innerHTML = '✓ 조례 원문 확인됨 · 가중평균 적용';
@@ -7354,19 +7404,22 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
   } else if (cityData && cityData[zoneName]) {
     // 시·군별 조례 원문으로 확정된 정확한 수치 (elis.go.kr 확인)
     const z = cityData[zoneName];
+    const ordName = /광역시$/.test(lastDetectedSido || '') ? lastDetectedSido
+      : (lastDetectedSido === '전남광주통합특별시' && combinedKey && CITY_SPECIFIC[combinedKey]) ? '광주광역시'
+      : lastDetectedSigg;
     const buildArea = site * z.coverage / 100;
     const floorArea = site * z.floor / 100;
     currentBuildArea = buildArea; currentFloorArea = floorArea;
     buildAreaEl.textContent = buildArea.toLocaleString(undefined,{maximumFractionDigits:2}) + ' ㎡';
-    buildRateEl.textContent = '건폐율 ' + z.coverage + '% 기준 (' + lastDetectedSigg + ' 조례)';
+    buildRateEl.textContent = '건폐율 ' + z.coverage + '% 기준 (' + ordName + ' 조례)';
     floorAreaEl.textContent = floorArea.toLocaleString(undefined,{maximumFractionDigits:2}) + ' ㎡';
     floorRateEl.textContent = '용적률 ' + z.floor + '% 기준';
     noteEl.className = 'note-box';
-    noteEl.innerHTML = '<b>' + zoneName + '</b> · ' + lastDetectedSigg + ' 도시계획 조례 원문으로 확인된 수치입니다.<br>지구단위계획구역, 정비구역, 도로 조건 등에 따라 실제 적용 수치는 달라질 수 있습니다. 자세한 내용은 아래 내용을 참고 하세요.';
+    noteEl.innerHTML = '<b>' + zoneName + '</b> · ' + ordName + ' 도시계획 조례 원문으로 확인된 수치입니다.<br>지구단위계획구역, 정비구역, 도로 조건 등에 따라 실제 적용 수치는 달라질 수 있습니다. 자세한 내용은 아래 내용을 참고 하세요.';
     lastMaxFloorArea = { value: floorArea, approx: false };
     trustBadgeEl.style.background = 'var(--success-bg)';
     trustBadgeEl.style.color = 'var(--success)';
-    trustBadgeEl.innerHTML = '✓ 조례 원문 확인됨 · ' + lastDetectedSigg;
+    trustBadgeEl.innerHTML = '✓ 조례 원문 확인됨 · ' + ordName;
   } else {
     // 확정 데이터가 없으면 숫자를 표시하지 않음 — 추정치도 보여주지 않는다
     buildAreaEl.textContent = '—';
@@ -7400,6 +7453,11 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     noteEl.innerHTML += '<div style="margin-top:8px;" class="note-box warn"><b>지역·지구 중복 확인에 실패했습니다</b> — 개발제한구역 등 다른 법령 지역·지구 해당 여부를 확인하지 못했습니다. 새로고침 후 다시 조회하시거나, 관할 시·군·구청에 직접 확인하세요.</div>';
   }
 
+  // 옆 땅에만 지정된 지역·지구 — 계산에는 반영하지 않고 알려만 줌
+  if (lastZoneInfo && lastZoneInfo.neighbors && lastZoneInfo.neighbors.length) {
+    noteEl.innerHTML += '<div style="margin-top:8px; font-size:12.5px;">옆 땅과 맞닿은 지역·지구: <b>' + lastZoneInfo.neighbors.join(' · ') + '</b> — 이 땅에 지정된 것은 아니어서 계산에는 반영하지 않았습니다. 경계 가까이 공사할 때는 확인하세요.</div>';
+  }
+
   // 건축선 후퇴(건축법 제46조) 반영 시 — 위 건폐율/용적률이 원래 입력값이 아니라 유효 대지면적 기준임을 명시
   if (setbackAreaLoss > 0) {
     noteEl.innerHTML += '<div style="margin-top:8px;" class="note-box warn"><b>건축선 후퇴(건축법 제46조) 반영됨</b> — 접한 도로 폭이 4m 미만이라 도로 중심선에서 ' +
@@ -7421,6 +7479,11 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
   const caveats = [];
   if (jigu) caveats.push('※ 지구단위계획구역이라 실제 한도는 지구단위계획에 따라 달라집니다. 구청 도시계획과에 확인하세요.');
   if (hasNumbers && lastZoneInfo && lastZoneInfo.unverified) caveats.push('※ 토지이용계획 자료와 대조하지 못했습니다. 토지이용계획확인원에서 용도지역을 확인하세요.');
+  if (hasNumbers && lastZoneInfo && lastZoneInfo.inRedev) caveats.push('※ 정비·재정비촉진 구역이라 정비계획에 따라 한도가 달라지고 개별 건축이 제한될 수 있습니다. 구청에 확인하세요.');
+  const jeochok = (hasNumbers && lastZoneInfo && lastZoneInfo.jeochok) || [];
+  if (jeochok.length) caveats.push('※ 이 땅 일부가 ' + jeochok.slice(0, 3).join(', ') + (jeochok.length > 3 ? ' 등' : '') + '에 걸려 있습니다(저촉). 실제 쓸 수 있는 면적이 줄 수 있으니 구청에 확인하세요.');
+  const softSite = (hasNumbers && lastZoneInfo && lastZoneInfo.softSite) || [];
+  if (softSite.length) caveats.push('※ 이 땅은 도시계획시설(' + softSite.join(', ') + ') 부지입니다. 그 시설이 아닌 건축은 원칙적으로 허가되지 않습니다(국토계획법 제64조).');
   const caveatEl = document.getElementById('fcZoneCaveat');
   caveatEl.innerHTML = caveats.join('<br>');
   caveatEl.style.display = caveats.length ? 'block' : 'none';
