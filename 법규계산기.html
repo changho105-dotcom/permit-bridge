@@ -552,6 +552,7 @@
         <div id="printMeta" style="font-size:12.5px; margin-bottom:14px; color:var(--ink-deep);"></div>
       </div>
       <div id="trustBadge" style="display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; margin-bottom:10px; line-height:1.4;"></div>
+      <div id="ordChecked" style="display:none; font-size:13px; line-height:1.5; margin:0 0 10px; color:var(--ink-deep);"></div>
       <div id="fcZoneCaveat" style="display:none;"></div>
       <div class="result-grid">
         <div class="result-card">
@@ -6620,6 +6621,61 @@ function updateConsultButtonLabel() {
   }
 }
 
+// ---------- 조례 개정 자동 대조 (2026-12-31) ----------
+// 서버가 매일 법제처 현행 조례를 대조해 「바뀌어서 확인이 필요한 곳」만 알려줌(tools/ordinance_daily.py).
+// 이 파일로는 숫자를 숨길 수만 있고 바꿀 수는 없음. 못 읽으면 기존대로 동작.
+const ORD_STATUS_URL = 'https://kidsem.or.kr/permit-bridge/status.json';
+let ordStatus = null;
+
+function ordKey(sido, sigg){
+  if (sido === '서울특별시') return '서울특별시';
+  sigg = ordinanceSigg(sigg);
+  return CITY_SPECIFIC[sido + ' ' + sigg] ? sido + ' ' + sigg : sigg;
+}
+
+// 앱의 숫자와 새 조례가 다르거나 판독이 안 되면 그 지역 정보를 돌려줌
+function pendingOrdinance(key){
+  const c = ordStatus && ordStatus.changed && Object.prototype.hasOwnProperty.call(ordStatus.changed, key) && ordStatus.changed[key];
+  if (!c) return null;
+  const now = new Date();
+  const today = '' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+  if (c.from && String(c.from) > today) return null; // 아직 시행 전
+  const data = key === '서울특별시' ? SEOUL : CITY_SPECIFIC[key];
+  const sameAsApp = c.vals && data && Object.keys(data).filter(z => typeof data[z].coverage === 'number')
+    .every(z => c.vals[z] && c.vals[z][0] === data[z].coverage && c.vals[z][1] === data[z].floor);
+  if (sameAsApp) return null; // 앱 숫자를 이미 새 조례로 고친 경우
+  const digits = v => String(v || '').replace(/[^0-9]/g, '');
+  const d = digits(c.enforce);
+  // 광역시의 구·군은 구 조례가 아니라 광역시 조례 (옛 광주 지역 키는 전남광주통합특별시 조례)
+  const name = /^전남광주통합특별시 (동|서|남|북|광산)구$/.test(key) ? '광주광역시' : /광역시 /.test(key) ? key.split(' ')[0] : key;
+  return { key: name, no: digits(c.no), enforce: d.length === 8 ? d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6) : '' };
+}
+
+function showOrdChecked(){
+  const el = document.getElementById('ordChecked');
+  const day = ordStatus && /^\d{4}-\d{2}-\d{2}$/.test(ordStatus.checked) ? ordStatus.checked : null;
+  el.style.display = day ? 'block' : 'none';
+  if (!day) return;
+  const old = (Date.now() - new Date(day + 'T00:00:00').getTime()) > 7 * 86400000;
+  el.innerHTML = old ? '<b>최근 조례 대조일 ' + day + '</b> — 그 뒤의 개정은 확인되지 않았습니다.'
+    : '조례 개정 대조일 <b>' + day + '</b> (법제처 자료와 매일 대조)';
+}
+
+(function loadOrdStatus(){
+  const ctl = new AbortController();
+  setTimeout(() => ctl.abort(), 8000);
+  fetch(ORD_STATUS_URL, { cache: 'no-store', signal: ctl.signal })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      if (!j || !j.checked || !j.changed) return;
+      ordStatus = j;
+      // 결과가 이미 떠 있는데 늦게 도착한 경우 다시 계산
+      const box = document.getElementById('fcResults');
+      if (box && box.style.display !== 'none') document.getElementById('calcFC').click();
+    })
+    .catch(() => {});
+})();
+
 // 시도/시군구/용도지역명으로 건폐율·용적률 조회 (서울은 SEOUL 상수, 그 외는 CITY_SPECIFIC 조합키→단독키 순으로 폴백)
 // 「성남시 분당구」처럼 시 안의 구는 별도 도시계획 조례가 없으므로 시 조례로 조회
 function ordinanceSigg(sigg){
@@ -6628,6 +6684,7 @@ function ordinanceSigg(sigg){
 }
 function lookupZoneRates(sido, sigg, uname){
   sigg = ordinanceSigg(sigg);
+  if (pendingOrdinance(ordKey(sido, sigg))) return null;
   if(sido === '서울특별시'){
     return SEOUL[uname] ? { coverage: SEOUL[uname].coverage, floor: SEOUL[uname].floor } : null;
   }
@@ -6645,7 +6702,8 @@ function zoneCandidateRatesHtml(r){
   return '<br><span style="font-size:12.5px;">참고 — 지역별 조례 수치: ' + list.map(z => {
     const x = lookupZoneRates(r.sido, r.sigg, z);
     const temp = (r.sido === '서울특별시' && SEOUL[z] && SEOUL[z].tempNote) ? ' (' + SEOUL[z].tempNote + ')' : '';
-    return '<br>· ' + z + ': ' + (x ? '건폐율 ' + x.coverage + '% · 용적률 ' + x.floor + '%' + temp : '수치 미확인');
+    return '<br>· ' + z + ': ' + (x ? '건폐율 ' + x.coverage + '% · 용적률 ' + x.floor + '%' + temp
+      : pendingOrdinance(ordKey(r.sido, r.sigg)) ? '조례 개정 확인 중' : '수치 미확인');
   }).join('') + '</span>';
 }
 
@@ -7359,7 +7417,11 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     : lastDetectedSigg;
   // 계획·지구 안내에 쓰는 「원래 조례 기준」 한 줄 — 확인된 값이 없으면 그렇다고 씀
   let originalRule = '';
-  if (planZones.length && zoneName !== '') {
+  const ordKeys = (lastZoneInfo && lastLookupForCad) ? lastLookupForCad.okResults.map(r => ordKey(r.sido, r.sigg))
+    : region === 'seoul' ? ['서울특별시'] : lastDetectedSigg ? [ordKey(lastDetectedSido, lastDetectedSigg)] : [];
+  const pending = [...new Set(ordKeys)].map(pendingOrdinance).filter(Boolean)
+    .filter((p, i, a) => a.findIndex(q => q.key === p.key && q.no === p.no) === i);
+  if (planZones.length && zoneName !== '' && !pending.length) {
     const src = region === 'seoul' ? SEOUL[zoneName] : (cityData && cityData[zoneName]);
     if (multiZoneWeighted) {
       originalRule = multiZoneWeighted.breakdown.map(b => b.uname + ' 건폐율 ' + b.coverage + '% · 용적률 ' + b.floor + '%').join(' / ');
@@ -7428,7 +7490,7 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     trustBadgeEl.style.background = 'var(--warn-bg)';
     trustBadgeEl.style.color = 'var(--warn)';
     trustBadgeEl.innerHTML = juklakRisk ? '추가 동의 필요 · 건폐율·용적률은 국가기준 참고치' : '추가 기관 동의 필요 지역 감지됨';
-  } else if (zoneName === '') {
+  } else if (zoneName === '' && !pending.length) {
     buildAreaEl.textContent = '—';
     buildRateEl.textContent = '용도지역 확인 필요';
     floorAreaEl.textContent = '—';
@@ -7441,6 +7503,17 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     trustBadgeEl.style.background = 'var(--warn-bg)';
     trustBadgeEl.style.color = 'var(--warn)';
     trustBadgeEl.innerHTML = '용도지역 확인 필요 — 결과 제공 안 함';
+  } else if (pending.length) {
+    buildAreaEl.textContent = '—';
+    buildRateEl.textContent = '조례 개정 확인 중';
+    floorAreaEl.textContent = '—';
+    floorRateEl.textContent = '조례 개정 확인 중';
+    noteEl.className = 'note-box';
+    noteEl.innerHTML = '';
+    lastMaxFloorArea = null;
+    trustBadgeEl.style.background = 'var(--warn-bg)';
+    trustBadgeEl.style.color = 'var(--warn)';
+    trustBadgeEl.innerHTML = '조례 개정 확인 중 — 면적 계산 안 함';
   } else if (planZones.length) {
     const names = planZones.map(z => z.label).join(' · ');
     buildAreaEl.textContent = '—';
@@ -7567,10 +7640,15 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
   const alerts = [];
   if (blockingRisks.length > 0) {
     alerts.push('<div class="za-title">⚠ 동의·허가가 필요한 땅입니다</div><div><b>' + blockingRisks.map(r => r.label).join(' · ') + '</b> — 아래 내용을 꼭 확인하세요.</div>');
-  } else if (zoneName === '') {
+  } else if (zoneName === '' && !pending.length) {
     alerts.push('<div class="za-title">⚠ 용도지역 확인이 필요합니다</div><div><b>면적은 계산하지 않았습니다.</b> 아래 내용을 확인하세요.</div>');
-  } else if (!hasNumbers && !planZones.length) {
+  } else if (!hasNumbers && !planZones.length && !pending.length) {
     alerts.push('<div class="za-title">⚠ 확인되지 않은 지역입니다</div><div><b>면적은 계산하지 않았습니다.</b> 아래 내용을 확인하세요.</div>');
+  }
+  if (pending.length) {
+    alerts.push('<div class="za-title">⚠ 조례가 개정되어 확인 중입니다</div><div><b>새 수치를 확인하기 전에는 이전 숫자를 보여드리지 않습니다.</b></div>' +
+      pending.map(p => '<div class="za-line">· ' + p.key + ' 도시계획 조례' + (p.no ? ' 제' + p.no + '호' : '') + (p.enforce ? ' (시행 ' + p.enforce + ')' : '') + '</div>').join('') +
+      '<div class="za-line">관할 시·군·구청 도시계획과에 확인하세요.</div>');
   }
   if (planZones.length) alerts.push(planZoneHtml((blockingRisks.length > 0 || zoneName === '') ? '' : originalRule));
   if (caveats.length) alerts.push('<div class="za-title">⚠ 꼭 확인하세요</div>' + caveats.map(c => '<div class="za-line">' + c.replace(/^※ /, '· ') + '</div>').join(''));
@@ -7578,6 +7656,7 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
   const caveatEl = document.getElementById('fcZoneCaveat');
   caveatEl.innerHTML = alerts.map(a => '<div class="za-block">' + a + '</div>').join('');
   caveatEl.style.display = alerts.length ? 'block' : 'none';
+  showOrdChecked();
   renderExtraResults(currentBuildArea, currentFloorArea, site, buildingOrdinanceKey, !!juklakRisk);
   renderPermitGuide();
   resultsBox.style.display = 'block';
