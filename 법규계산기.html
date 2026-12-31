@@ -395,6 +395,12 @@
   }
   .note-box.warn{border-left-color:var(--warn); background:var(--warn-bg); color:#6B2323;}
   .note-box b{font-weight:700;}
+  /* 주의 안내 — 숫자 위에 크게 */
+  #fcZoneCaveat{margin:0 0 14px; padding:16px 14px; border:2.5px solid var(--warn); border-radius:12px; background:var(--warn-bg); color:#6B2323; font-size:16px; line-height:1.65;}
+  #fcZoneCaveat .za-block + .za-block{margin-top:14px; padding-top:14px; border-top:1px solid rgba(107,35,35,0.3);}
+  #fcZoneCaveat .za-title{font-size:21px; font-weight:800; line-height:1.4; margin-bottom:8px; word-break:keep-all;}
+  #fcZoneCaveat .za-line{margin-top:8px;}
+  #fcZoneCaveat .za-link{display:block; margin:12px 0 8px; padding:13px 10px; border-radius:8px; background:var(--warn); color:#fff; font-size:16px; font-weight:700; text-align:center; text-decoration:none;}
 
   /* Title block signature */
   .titleblock{
@@ -546,6 +552,7 @@
         <div id="printMeta" style="font-size:12.5px; margin-bottom:14px; color:var(--ink-deep);"></div>
       </div>
       <div id="trustBadge" style="display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; margin-bottom:10px; line-height:1.4;"></div>
+      <div id="fcZoneCaveat" style="display:none;"></div>
       <div class="result-grid">
         <div class="result-card">
           <div class="rlabel">최대 건축면적 (건폐율 기준)</div>
@@ -558,7 +565,6 @@
           <div class="rsub" id="fcFloorRate">-</div>
         </div>
       </div>
-      <div id="fcZoneCaveat" style="display:none; font-size:12.5px; line-height:1.6; margin:0 0 10px; color:var(--ink-deep);"></div>
       <div class="result-grid" id="fcExtraGrid" style="grid-template-columns:1fr;">
         <div class="result-card" id="fcFloorsCard" style="display:none;">
           <div class="rlabel">층수 제한</div>
@@ -2360,7 +2366,7 @@ CITY_SPECIFIC["강릉시"] = {
   "자연환경보전지역": {coverage:20, floor:80},
 };
 
-// 동해시 도시계획 조례 제51·56조 [시행 2025.12.12, 조례 제2488호] - 국토계획법 시행령 상한과 동일. 방화지구/시장정비/성장관리방안/문화유산/재해예방 등 완화특례는 미반영(일반 기준만)
+// 동해시 도시계획 조례 제51·56조 [시행 2026.12.15, 조례 제2551호] - 상업지역 용적률 하향(중심1100/일반1000/근린700/유통800). 방화지구/시장정비/성장관리방안/문화유산/재해예방 등 완화특례는 미반영(일반 기준만)
 CITY_SPECIFIC["동해시"] = {
   "제1종전용주거지역": {coverage:50, floor:100},
   "제2종전용주거지역": {coverage:50, floor:150},
@@ -2368,10 +2374,10 @@ CITY_SPECIFIC["동해시"] = {
   "제2종일반주거지역": {coverage:60, floor:250},
   "제3종일반주거지역": {coverage:50, floor:300},
   "준주거지역": {coverage:70, floor:500},
-  "중심상업지역": {coverage:90, floor:1500},
-  "일반상업지역": {coverage:80, floor:1300},
-  "근린상업지역": {coverage:70, floor:900},
-  "유통상업지역": {coverage:80, floor:1100},
+  "중심상업지역": {coverage:90, floor:1100},
+  "일반상업지역": {coverage:80, floor:1000},
+  "근린상업지역": {coverage:70, floor:700},
+  "유통상업지역": {coverage:80, floor:800},
   "전용공업지역": {coverage:70, floor:300},
   "일반공업지역": {coverage:70, floor:350},
   "준공업지역": {coverage:70, floor:400},
@@ -4501,7 +4507,7 @@ CITY_SPECIFIC["거창군"] = {
   "자연환경보전지역": {coverage:20, floor:80},
 };
 
-// 합천군 군계획 조례 제53·58조 [시행 2026.04.16, 조례 제2930호] - 상업지역 용적률이 상한보다 낮음(중심900/일반800/근린600/유통700), 녹지지역도 낮음(보전60/생산80). 성장관리계획 수립시 계획관리 125% 완화특례는 미반영
+// 합천군 군계획 조례 제53·58조 [시행 2026.11.12, 조례 제2955호] - 국토계획법 시행령 상한과 동일. 성장관리계획 수립시 계획관리 125% 완화특례는 미반영
 CITY_SPECIFIC["합천군"] = {
   "제1종전용주거지역": {coverage:50, floor:100},
   "제2종전용주거지역": {coverage:50, floor:150},
@@ -4509,15 +4515,15 @@ CITY_SPECIFIC["합천군"] = {
   "제2종일반주거지역": {coverage:60, floor:250},
   "제3종일반주거지역": {coverage:50, floor:300},
   "준주거지역": {coverage:70, floor:500},
-  "중심상업지역": {coverage:80, floor:900},
-  "일반상업지역": {coverage:80, floor:800},
-  "근린상업지역": {coverage:70, floor:600},
-  "유통상업지역": {coverage:80, floor:700},
+  "중심상업지역": {coverage:80, floor:1500},
+  "일반상업지역": {coverage:80, floor:1300},
+  "근린상업지역": {coverage:70, floor:900},
+  "유통상업지역": {coverage:80, floor:1100},
   "전용공업지역": {coverage:70, floor:300},
   "일반공업지역": {coverage:70, floor:350},
   "준공업지역": {coverage:70, floor:400},
-  "보전녹지지역": {coverage:20, floor:60},
-  "생산녹지지역": {coverage:20, floor:80},
+  "보전녹지지역": {coverage:20, floor:80},
+  "생산녹지지역": {coverage:20, floor:100},
   "자연녹지지역": {coverage:20, floor:100},
   "보전관리지역": {coverage:20, floor:80},
   "생산관리지역": {coverage:20, floor:80},
@@ -5194,29 +5200,29 @@ CITY_SPECIFIC["울진군"] = {
   "자연환경보전지역": {coverage:20, floor:80},
 };
 
-// 부여군 군계획 조례 제49·55조 [시행 2025.12.18, 조례 제3110호] - 상업지역 용적률이 상한보다 낮음(중심800/일반700/근린600/유통500). 1·2종전용·1·3종일반주거·준주거는 부여읍/그외 지역 기준이 다름(부여읍 기준으로 반영: 1종전용80,2종전용120,1종일반150,3종일반250,준주거300 — 부여읍 외 지역은 각각 100/150/200/300/400로 더 높음)
+// 부여군 군계획 조례 제49·55조 [시행 2026.12.24, 조례 제3186호] - 국토계획법 시행령 상한과 동일(읍·면 구분 없음). 시장정비·임대주택·기부채납 등 완화특례는 미반영(일반 기준만)
 CITY_SPECIFIC["부여군"] = {
-  "제1종전용주거지역": {coverage:50, floor:80},
-  "제2종전용주거지역": {coverage:50, floor:120},
-  "제1종일반주거지역": {coverage:60, floor:150},
+  "제1종전용주거지역": {coverage:50, floor:100},
+  "제2종전용주거지역": {coverage:50, floor:150},
+  "제1종일반주거지역": {coverage:60, floor:200},
   "제2종일반주거지역": {coverage:60, floor:250},
-  "제3종일반주거지역": {coverage:50, floor:250},
-  "준주거지역": {coverage:70, floor:300},
-  "중심상업지역": {coverage:90, floor:800},
-  "일반상업지역": {coverage:80, floor:700},
-  "근린상업지역": {coverage:70, floor:600},
-  "유통상업지역": {coverage:80, floor:500},
+  "제3종일반주거지역": {coverage:50, floor:300},
+  "준주거지역": {coverage:70, floor:500},
+  "중심상업지역": {coverage:90, floor:1500},
+  "일반상업지역": {coverage:80, floor:1300},
+  "근린상업지역": {coverage:70, floor:900},
+  "유통상업지역": {coverage:80, floor:1100},
   "전용공업지역": {coverage:70, floor:300},
   "일반공업지역": {coverage:70, floor:350},
   "준공업지역": {coverage:70, floor:400},
   "보전녹지지역": {coverage:20, floor:80},
-  "생산녹지지역": {coverage:20, floor:80},
+  "생산녹지지역": {coverage:20, floor:100},
   "자연녹지지역": {coverage:20, floor:100},
   "보전관리지역": {coverage:20, floor:80},
   "생산관리지역": {coverage:20, floor:80},
   "계획관리지역": {coverage:40, floor:100},
   "농림지역": {coverage:20, floor:80},
-  "자연환경보전지역": {coverage:20, floor:60},
+  "자연환경보전지역": {coverage:20, floor:80},
 };
 
 // 홍성군 군계획 조례 제48·53조 [시행 2026.02.27, 조례 제3217호] - 국토계획법 시행령 상한과 동일
@@ -5747,6 +5753,34 @@ const OVERLAY_RISK_KEYWORDS = [
 // 확인한다는 사실을 명시 — "이 목록에 없음 = 완전히 안전"으로 오인하지 않도록 함
 const OVERLAY_COVERAGE_NOTE = '이 검사는 건축법 시행령 제10조 관련 법령 21개 중 18개 항목을 기준으로 합니다. <b>택지개발지구</b>(대부분 공공주택지구로 대체되어 이 앱이 감지하는 경우가 많음) 지정 여부와 <b>부설주차장·교통영향평가</b> 관련 절차는 이 앱에서 확인되지 않으니 관할 시·군·구청에 별도로 확인하세요. <b>철도·지하철 인접 여부</b>는 토지이용계획 데이터에는 없어, 아래 "건축·굴착 공사 인허가 점검"에서 도시계획 교통시설 지도 데이터로 별도 감지합니다. 이 데이터에 없는 노선·역이 있어 감지되지 않아도 철도보호지구가 아니라는 뜻은 아니니, 지하철·철도 인근 부지는 관할 철도·도시철도 운영기관(국가철도공단·서울교통공사 등)에 확인하세요.';
 
+// 계획·지구로 한도가 따로 정해지는 곳 — 조례의 일반 기준은 「원래 기준」으로만 보여주고 면적은 계산하지 않음
+// (2026-12-31 Kevin 결정. 조항은 법제처 원문 확인: 국토계획법 제52·54·66·77·78조, 시행령 제72·84조)
+const PLAN_ZONE_RULES = [
+  { re: /지구단위계획구역/, label: '지구단위계획구역', text: '지구단위계획이 정한 건폐율·용적률·높이·용도를 따라야 합니다(국토계획법 제52조·제54조). 계획이 아직 수립되지 않은 곳은 위 조례 기준이 적용됩니다.' },
+  { re: /정비구역/, label: '정비구역', text: '정비계획에 따라 한도가 정해지고 개별 건축이 제한될 수 있습니다(도시 및 주거환경정비법).' },
+  { re: /재정비촉진(지구|구역)/, label: '재정비촉진지구', text: '재정비촉진계획에 따라 한도가 정해지고 개별 건축이 제한될 수 있습니다(도시재정비 촉진을 위한 특별법).' },
+  { re: /도시개발구역/, label: '도시개발구역', text: '도시개발사업의 개발계획·지구단위계획에 따라 정해집니다(도시개발법).' },
+  { re: /택지개발(예정)?지구/, label: '택지개발지구', text: '택지개발사업의 지구단위계획에 따라 정해집니다(택지개발촉진법).' },
+  { re: /경제자유구역/, label: '경제자유구역', text: '경제자유구역의 개발계획·실시계획에 따라 달라질 수 있습니다(경제자유구역의 지정 및 운영에 관한 특별법).' },
+  { re: /경관지구/, label: '경관지구', text: '경관지구 안의 건폐율·용적률·높이 등은 도시계획 조례의 경관지구 조항으로 따로 정합니다(국토계획법 시행령 제72조).' },
+  { re: /취락지구/, not: /집단취락지구/, label: '취락지구', text: '건폐율을 도시계획 조례의 취락지구 조항으로 따로 정합니다(국토계획법 제77조, 시행령 제84조).' },
+  { re: /개발진흥지구/, label: '개발진흥지구', text: '건폐율·용적률을 조례로 따로 정합니다(국토계획법 제77조·제78조).' },
+  { re: /수산자원보호구역/, label: '수산자원보호구역', text: '건폐율·용적률을 조례로 따로 정합니다(국토계획법 제77조·제78조).' },
+  { re: /농공단지/, label: '농공단지', text: '건폐율·용적률을 조례로 따로 정합니다(국토계획법 제77조·제78조).' },
+  { re: /(국가|일반|도시첨단|준)산업단지/, label: '산업단지', text: '산업단지는 건폐율을 조례로 따로 정할 수 있고 산업단지 관리계획의 제한도 있습니다(국토계획법 제77조).' },
+  { re: /개발밀도관리구역/, label: '개발밀도관리구역', text: '건폐율·용적률이 강화 적용됩니다(국토계획법 제66조).' },
+  { re: /시가화조정구역|도시혁신구역|복합용도구역|입지규제최소구역/, label: '용도구역', text: '구역에 따른 별도의 행위 제한·계획이 적용됩니다(국토계획법).' }
+];
+// 건폐율·용적률은 그대로이고 높이·구조·용도 제한이 붙는 곳 — 숫자 밑에 한 줄
+const NOTE_ZONE_RULES = [
+  { re: /고도지구/, text: '고도지구라 건물 높이 제한이 있습니다. 용적률만큼 다 짓지 못할 수 있으니 높이 기준을 확인하세요(국토계획법 시행령 제74조).' },
+  { re: /방화지구/, text: '방화지구라 건물의 구조·외벽 등에 방화 기준이 적용됩니다(건축법 제51조).' },
+  { re: /방재지구/, text: '방재지구라 재해 예방을 위한 건축 제한이 있을 수 있습니다.' },
+  { re: /(시설물|생태계)보호지구/, text: '보호지구라 건축할 수 있는 용도·규모가 제한될 수 있습니다.' },
+  { re: /특정용도제한지구/, text: '특정용도제한지구라 지을 수 없는 시설이 있습니다.' },
+  { re: /복합용도지구/, text: '복합용도지구라 허용되는 용도가 다를 수 있습니다.' }
+];
+
 // 반환값: { risks: [...], checked: true/false } — checked=false(조회 자체가 실패)와 risks=[](정상 조회했는데
 // 해당사항 없음)을 구분해야 함. 조회 실패를 "위험 없음"으로 오인해 확정 계산을 보여주면 안 되기 때문(애매한
 // 정보 금지 원칙) — 대신 조회 실패 시엔 기존처럼 국토계획법 기준 계산은 그대로 보여주되 "지역지구 중복
@@ -5813,8 +5847,10 @@ async function lookupOverlayRisks(pnu, addr){
     if (hardSite) found.unshift({ label: '도시계획시설 부지', raw: hardSite, authority: '관할 시·군·구청 도시계획과 (국토의 계획 및 이용에 관한 법률 제64조: 도시·군계획시설 부지에는 그 시설이 아닌 건축물의 건축을 원칙적으로 허가하지 않습니다. 법령이 정한 예외가 있으니 확인하세요)', blocking: true });
     // 학교·공공청사·주차장·철도 부지는 숫자는 두되 한 줄로 알림
     const softSite = [...new Set(inside.filter(n => /(학교|공공청사|주차장|철도)(시설)?(\(|$)/.test(n)))];
-    const inRedev = ownItems.some(item => /정비구역|재정비촉진/.test(item.prposAreaDstrcCodeNm || '')); // 재개발·재건축
-    return { risks: found, checked: true, narrowestRoad, landZones, inJigu, neighbors, jeochok, softSite, inRedev };
+    const ownNames = ownItems.map(item => item.prposAreaDstrcCodeNm || '');
+    const planZones = PLAN_ZONE_RULES.filter(z => ownNames.some(n => z.re.test(n) && !(z.not && z.not.test(n))));
+    const noteZones = NOTE_ZONE_RULES.filter(z => ownNames.some(n => z.re.test(n)));
+    return { risks: found, checked: true, narrowestRoad, landZones, inJigu, neighbors, jeochok, softSite, planZones, noteZones };
   } catch (e) {
     showDebug('④ 지역지구 전체 조회 실패: ' + addr, e.message);
     return { risks: [], checked: false, narrowestRoad: null };
@@ -6324,7 +6360,9 @@ addrSearchBtn.addEventListener('click', async () => {
     lastZoneInfo = {
       unverified: okResults.some(r => !r.zoneHold && !r.zoneVerified),
       inJigu: okResults.some(r => r.inJigu),
-      inRedev: okResults.some(r => r.overlayRisks && r.overlayRisks.inRedev),
+      planZones: PLAN_ZONE_RULES.filter(z => okResults.some(r => ((r.overlayRisks && r.overlayRisks.planZones) || []).includes(z))),
+      noteZones: NOTE_ZONE_RULES.filter(z => okResults.some(r => ((r.overlayRisks && r.overlayRisks.noteZones) || []).includes(z))),
+      planPnu: (okResults.find(r => r.overlayRisks && r.overlayRisks.planZones && r.overlayRisks.planZones.length) || {}).pnu || null,
       holdText: okResults.filter(r => r.zoneHold).map(r => r.addr + ' — 용도지역 ' + r.uname + zoneCandidateRatesHtml(r)).join('<br>')
     };
 
@@ -6611,6 +6649,23 @@ function zoneCandidateRatesHtml(r){
   }).join('') + '</span>';
 }
 
+// 「원래 조례 기준은 이런데, 이 땅은 ○○구역이라 그 계획·조항을 봐야 한다」 안내
+function planZoneHtml(originalRule){
+  const info = lastZoneInfo || {};
+  const zones = info.planZones || [];
+  if (!zones.length) return '';
+  let html = '<div class="za-title">⚠ ' + zones.map(z => z.label).join(' · ') + '입니다</div>';
+  html += originalRule
+    ? '<div><b>면적은 계산하지 않았습니다.</b> 아래 수치를 이 땅의 한도로 보면 안 됩니다.</div>' +
+      '<div class="za-line">원래 조례 기준: ' + originalRule + '</div>'
+    : '<div>아래 계획·지구 기준도 <b>함께 확인해야 합니다.</b></div>';
+  html += zones.map(z => '<div class="za-line">· <b>' + z.label + '</b> — ' + z.text + '</div>').join('') +
+    (info.noteZones || []).map(z => '<div class="za-line">· ' + z.text + '</div>').join('');
+  if (info.planPnu) html += '<a class="za-link" href="https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?pnu=' + info.planPnu + '&mode=search&isNoScr=script" target="_blank" rel="noopener">토지이음에서 이 땅 확인하기</a>';
+  html += '<div class="za-line">관할 시·군·구청 도시계획과에 문의하세요.</div>';
+  return html;
+}
+
 // ---------- 말로 캐드(/cad/)로 대지 정보 넘기기 ----------
 // 같은 도메인(github.io)이라 localStorage('pb.handoff')로 서버 없이 전달. 값을 모르면 null — 추정해서 채우지 않음.
 // 필지가 여러 개면 경계 합치기 방식을 아직 정하지 않았으므로 boundary는 null로 두고 parcels에 필지별로 전달
@@ -6623,8 +6678,9 @@ function buildCadHandoff() {
   const multi = L.okResults.length > 1;
   let coverage = null, floor = null;
   const zoneHold = L.okResults.some(r => r.zoneHold);
-  if (zoneHold || (multi && !L.zoneConsistent && !multiZoneWeighted)) {
-    // 용도지역이 정해지지 않았거나 합산할 수 없으면 비율을 넘기지 않음
+  const planHold = !!(lastZoneInfo && lastZoneInfo.planZones && lastZoneInfo.planZones.length);
+  if (zoneHold || planHold || (multi && !L.zoneConsistent && !multiZoneWeighted)) {
+    // 용도지역이 정해지지 않았거나, 합산할 수 없거나, 계획·지구로 한도가 따로 정해지면 비율을 넘기지 않음
   } else if (multi && !L.zoneConsistent && multiZoneWeighted) {
     coverage = multiZoneWeighted.coverage; floor = multiZoneWeighted.floor;
   } else {
@@ -7296,6 +7352,23 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
                   : null;
   const trustBadgeEl = document.getElementById('trustBadge');
   let currentBuildArea = null, currentFloorArea = null;
+  const planZones = (lastZoneInfo && lastZoneInfo.planZones) || [];
+  // 조례 이름 — 광역시와 옛 광주광역시는 구 이름이 아니라 시 이름
+  const ordName = /광역시$/.test(lastDetectedSido || '') ? lastDetectedSido
+    : (lastDetectedSido === '전남광주통합특별시' && combinedKey && CITY_SPECIFIC[combinedKey]) ? '광주광역시'
+    : lastDetectedSigg;
+  // 계획·지구 안내에 쓰는 「원래 조례 기준」 한 줄 — 확인된 값이 없으면 그렇다고 씀
+  let originalRule = '';
+  if (planZones.length && zoneName !== '') {
+    const src = region === 'seoul' ? SEOUL[zoneName] : (cityData && cityData[zoneName]);
+    if (multiZoneWeighted) {
+      originalRule = multiZoneWeighted.breakdown.map(b => b.uname + ' 건폐율 ' + b.coverage + '% · 용적률 ' + b.floor + '%').join(' / ');
+    } else if (src) {
+      originalRule = (region === 'seoul' ? '서울특별시' : ordName) + ' 도시계획 조례 · ' + zoneName + ' — <b>건폐율 ' + src.coverage + '% · 용적률 ' + src.floor + '%</b>';
+    } else {
+      originalRule = zoneName + ' — 이 지역 조례 수치는 확인되지 않았습니다';
+    }
+  }
 
   // 2026-07-11: risks를 "진짜 차단"(blocking:true)과 "참고사항"(blocking:false)으로 분리 —
   // 참고사항만 있으면(예: 과밀억제권역, 지구단위계획구역) 계산을 막지 않고 정상 표시 + 아래에 안내만 덧붙임
@@ -7343,8 +7416,9 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     // 차단 항목 외에 추가로 감지된 참고사항(blocking:false)도 놓치지 않고 함께 보여줌 — 이전엔 이 분기에서
     // 아예 누락됐음(예: 교문동 416-11은 집단취락지구·개발제한구역 외에도 비행안전구역·배출시설설치제한지역·
     // 공장설립승인지역·과밀억제권역·토지거래허가구역까지 5건이 더 감지되는데 전부 화면에서 사라졌었음).
-    if (advisoryRisks.length > 0) {
-      const advisoryHtml = advisoryRisks.map(r => renderRiskItem(r)).join('');
+    const otherRisks = advisoryRisks.filter(r => r.label !== '지구단위계획구역');
+    if (otherRisks.length > 0) {
+      const advisoryHtml = otherRisks.map(r => renderRiskItem(r)).join('');
       html += '<div class="note-box" style="margin-top:8px;"><b>참고사항</b> — 이 부지는 아래 지역·지구에도 해당됩니다. 특정 용도로 짓거나 매매하실 때만 관련되는 사항입니다 ' +
         '<a href="#" class="riskInfoLink" data-title="참고사항이란?" data-body="' + escapeHtmlAttr('위 건폐율·용적률 계산과는 별개로, 이 부지에 추가로 지정된 지역·지구입니다. 대부분 특정 용도(공장·가축시설 등)로 짓거나, 매매할 때만 관련되는 절차라서 일반적인 건축 계산 자체를 막지는 않습니다. 다만 실제로 그 용도로 짓거나 거래하실 계획이라면 아래 각 항목의 소관기관에 미리 확인하는 것이 안전합니다.') + '" style="font-size:12.5px; text-decoration:underline;">자세히</a>' +
         ':<div style="margin-top:6px;">' + advisoryHtml + '</div></div>';
@@ -7367,6 +7441,18 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
     trustBadgeEl.style.background = 'var(--warn-bg)';
     trustBadgeEl.style.color = 'var(--warn)';
     trustBadgeEl.innerHTML = '용도지역 확인 필요 — 결과 제공 안 함';
+  } else if (planZones.length) {
+    const names = planZones.map(z => z.label).join(' · ');
+    buildAreaEl.textContent = '—';
+    buildRateEl.textContent = names + ' 기준 확인 필요';
+    floorAreaEl.textContent = '—';
+    floorRateEl.textContent = names + ' 기준 확인 필요';
+    noteEl.className = 'note-box';
+    noteEl.innerHTML = '';
+    lastMaxFloorArea = null;
+    trustBadgeEl.style.background = 'var(--warn-bg)';
+    trustBadgeEl.style.color = 'var(--warn)';
+    trustBadgeEl.innerHTML = names + ' — 면적 계산 안 함';
   } else if(multiZoneWeighted){
     const buildArea = site * multiZoneWeighted.coverage / 100;
     const floorArea = site * multiZoneWeighted.floor / 100;
@@ -7404,9 +7490,6 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
   } else if (cityData && cityData[zoneName]) {
     // 시·군별 조례 원문으로 확정된 정확한 수치 (elis.go.kr 확인)
     const z = cityData[zoneName];
-    const ordName = /광역시$/.test(lastDetectedSido || '') ? lastDetectedSido
-      : (lastDetectedSido === '전남광주통합특별시' && combinedKey && CITY_SPECIFIC[combinedKey]) ? '광주광역시'
-      : lastDetectedSigg;
     const buildArea = site * z.coverage / 100;
     const floorArea = site * z.floor / 100;
     currentBuildArea = buildArea; currentFloorArea = floorArea;
@@ -7441,8 +7524,9 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
   // (blockingRisks.length>0 분기는 이미 자체 안내문 안에 같은 커버리지 문구를 포함하고 있어 중복 방지)
   if (blockingRisks.length === 0 && lastOverlayRisks && lastOverlayRisks.checked) {
     noteEl.innerHTML += '<div style="margin-top:8px; font-size:12.5px; opacity:0.85;">' + OVERLAY_COVERAGE_NOTE + '</div>';
-    if (advisoryRisks.length > 0) {
-      const advisoryHtml = advisoryRisks.map(r => renderRiskItem(r)).join('');
+    const otherRisks = advisoryRisks.filter(r => r.label !== '지구단위계획구역');
+    if (otherRisks.length > 0) {
+      const advisoryHtml = otherRisks.map(r => renderRiskItem(r)).join('');
       noteEl.innerHTML += '<div class="note-box" style="margin-top:8px;"><b>참고사항</b> — 이 부지는 아래 지역·지구에도 해당됩니다. 특정 용도로 짓거나 매매하실 때만 관련되는 사항이라 ' + (currentBuildArea !== null ? '위 건폐율/용적률 계산은 그대로 유효하지만, ' : '') + '해당 용도라면 미리 확인하세요 ' +
         '<a href="#" class="riskInfoLink" data-title="참고사항이란?" data-body="' + escapeHtmlAttr('위 건폐율·용적률 계산과는 별개로, 이 부지에 추가로 지정된 지역·지구입니다. 대부분 특정 용도(공장·가축시설 등)로 짓거나, 매매할 때만 관련되는 절차라서 일반적인 건축 계산 자체를 막지는 않습니다. 다만 실제로 그 용도로 짓거나 거래하실 계획이라면 아래 각 항목의 소관기관에 미리 확인하는 것이 안전합니다.') + '" style="font-size:12.5px; text-decoration:underline;">자세히</a>' +
         ':<div style="margin-top:6px;">' + advisoryHtml + '</div></div>';
@@ -7471,22 +7555,29 @@ document.getElementById('calcFC').addEventListener('click', ()=>{
   const buildingOrdinanceKey = (region === 'seoul') ? '서울특별시'
     : (lastDetectedSigg && CITY_BUILDING_ORDINANCE[lastDetectedSigg]) ? lastDetectedSigg
     : null;
-  // 숫자 바로 밑의 한 줄 안내 — 지구단위계획구역 / 토지이용계획 미대조
+  // 숫자 바로 밑의 한 줄 안내 — 토지이용계획 미대조 / 높이·용도 제한 지구 / 저촉 / 시설 부지
   const hasNumbers = currentBuildArea !== null;
-  const jigu = hasNumbers && !!(lastZoneInfo && lastZoneInfo.inJigu);
-  buildAreaEl.previousElementSibling.textContent = (jigu ? '조례상 ' : '') + '최대 건축면적 (건폐율 기준)';
-  floorAreaEl.previousElementSibling.textContent = (jigu ? '조례상 ' : '') + '최대 연면적 (용적률 기준)';
   const caveats = [];
-  if (jigu) caveats.push('※ 지구단위계획구역이라 실제 한도는 지구단위계획에 따라 달라집니다. 구청 도시계획과에 확인하세요.');
   if (hasNumbers && lastZoneInfo && lastZoneInfo.unverified) caveats.push('※ 토지이용계획 자료와 대조하지 못했습니다. 토지이용계획확인원에서 용도지역을 확인하세요.');
-  if (hasNumbers && lastZoneInfo && lastZoneInfo.inRedev) caveats.push('※ 정비·재정비촉진 구역이라 정비계획에 따라 한도가 달라지고 개별 건축이 제한될 수 있습니다. 구청에 확인하세요.');
+  if (hasNumbers) ((lastZoneInfo && lastZoneInfo.noteZones) || []).forEach(z => caveats.push('※ ' + z.text));
   const jeochok = (hasNumbers && lastZoneInfo && lastZoneInfo.jeochok) || [];
   if (jeochok.length) caveats.push('※ 이 땅 일부가 ' + jeochok.slice(0, 3).join(', ') + (jeochok.length > 3 ? ' 등' : '') + '에 걸려 있습니다(저촉). 실제 쓸 수 있는 면적이 줄 수 있으니 구청에 확인하세요.');
   const softSite = (hasNumbers && lastZoneInfo && lastZoneInfo.softSite) || [];
   if (softSite.length) caveats.push('※ 이 땅은 도시계획시설(' + softSite.join(', ') + ') 부지입니다. 그 시설이 아닌 건축은 원칙적으로 허가되지 않습니다(국토계획법 제64조).');
+  const alerts = [];
+  if (blockingRisks.length > 0) {
+    alerts.push('<div class="za-title">⚠ 동의·허가가 필요한 땅입니다</div><div><b>' + blockingRisks.map(r => r.label).join(' · ') + '</b> — 아래 내용을 꼭 확인하세요.</div>');
+  } else if (zoneName === '') {
+    alerts.push('<div class="za-title">⚠ 용도지역 확인이 필요합니다</div><div><b>면적은 계산하지 않았습니다.</b> 아래 내용을 확인하세요.</div>');
+  } else if (!hasNumbers && !planZones.length) {
+    alerts.push('<div class="za-title">⚠ 확인되지 않은 지역입니다</div><div><b>면적은 계산하지 않았습니다.</b> 아래 내용을 확인하세요.</div>');
+  }
+  if (planZones.length) alerts.push(planZoneHtml((blockingRisks.length > 0 || zoneName === '') ? '' : originalRule));
+  if (caveats.length) alerts.push('<div class="za-title">⚠ 꼭 확인하세요</div>' + caveats.map(c => '<div class="za-line">' + c.replace(/^※ /, '· ') + '</div>').join(''));
+  if (lastOverlayRisks && !lastOverlayRisks.checked) alerts.push('<div class="za-title">⚠ 지역·지구를 확인하지 못했습니다</div><div>개발제한구역 등에 해당할 수 있습니다. 다시 조회하거나 관할 구청에 확인하세요.</div>');
   const caveatEl = document.getElementById('fcZoneCaveat');
-  caveatEl.innerHTML = caveats.join('<br>');
-  caveatEl.style.display = caveats.length ? 'block' : 'none';
+  caveatEl.innerHTML = alerts.map(a => '<div class="za-block">' + a + '</div>').join('');
+  caveatEl.style.display = alerts.length ? 'block' : 'none';
   renderExtraResults(currentBuildArea, currentFloorArea, site, buildingOrdinanceKey, !!juklakRisk);
   renderPermitGuide();
   resultsBox.style.display = 'block';
